@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 FONT_PATH = "/System/Library/Fonts/Hiragino Sans GB.ttc"
-OUTPUT_PATH = Path(__file__).with_name("sop.png")
+OUTPUT_PATH = Path(__file__).resolve().parents[1] / "sop.png"
 TEXT_COLOR = "#1A1D23"
 SECONDARY_COLOR = "#7A828C"
 ARROW_COLOR = "#C9CED6"
