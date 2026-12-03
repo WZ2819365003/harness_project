@@ -1,0 +1,43 @@
+node_modules/
+备份/
+
+# 项目数据层不纳入版本管理（harness 只管机制：lib/assets/skills/docs）
+projects/*
+!projects/README.txt
+.current_project
+.workbuddy/
+输出/*.docx
+草稿/*.md
+!草稿/放这里_README.md
+inputs/**/*.docx
+inputs/**/*.pdf
+inputs/**/*.doc
+inputs/**/.gitkeep
+inputs/归档清单.json
+inputs/归档报告.md
+输入/**/*.docx
+输入/**/*.pdf
+输入/**/*.zip
+!输入/放这里_README.md
+!输入/归类指引.json
+config/运行时配置.json
+config/格式配置.json
+config/模板解析.json
+.DS_Store
+
+# 成品范例语料（slice_reference_to_md.py 生成的派生数据，可重建）
+参考语料/*
+!参考语料/写法样板库/
+!参考语料/写法样板库/*.md
+__pycache__/
+*.pyc
+
+# 素材库去重弃用的废图（精华在 标书素材/截图素材/，可删）
+标书素材/_去重弃用/
+
+# 生图 API 密钥（勿入库）
+lib/config/image_api.key
+
+# 公式语法闸 --fix 改盘前留的备份（2026-09-07）
+*.bak
+!assets/README.txt

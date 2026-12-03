@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "generated_at": "2026-09-23T00:00:00",
+  "entries": [
+    {
+      "key": "td.demo.mape", "kind": "numeric", "status": "verified",
+      "label": "夹具 · 演示模型误差（SYNTHETIC）",
+      "metric_id": "mape", "experiment_id": "E_demo", "better": "lower",
+      "value_kind": "value", "unit": "", "precision": 2, "allowed_views": ["decimal_2"],
+      "raw_value": "8.83", "exact_value": "8.83"
+    }
+  ],
+  "note": "2D 夹具的最小台账：只供 check_assembly 的 evidence_tex_stale 重渲染比对，不过 check_ledger。"
+}

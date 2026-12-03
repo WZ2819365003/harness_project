@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "path": "evidence/data/six_items.csv",
+      "source": "../../南网AI智能大赛/初赛技术报告_v2/data/six_items.csv（原样复制）",
+      "purpose": "六个考核项在基线方案与最终方案上的测试集得分；本切片只用第 5 行「地市 月度」"
+    },
+    {
+      "path": "evidence/data/feature_ablation_t1.csv",
+      "source": "../../南网AI智能大赛/初赛技术报告_v2/data/feature_ablation.csv（只保留表头 + T1-* 共 19 行）",
+      "purpose": "T1 消融登记；其中 T1-02、T1-20 作证据隔离反例"
+    }
+  ]
+}

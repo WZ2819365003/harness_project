@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "written_by": "dag fixture",
+  "written_on": "2026-09-27",
+  "queries": [
+    {
+      "id": "q1",
+      "text": "placeholder query"
+    }
+  ]
+}

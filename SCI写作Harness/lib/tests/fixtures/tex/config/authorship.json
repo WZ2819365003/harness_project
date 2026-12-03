@@ -1,0 +1,7 @@
+{
+  "authors": [
+    {"name": "Alice Example", "affiliation": "Institute of Fixture Studies, Test City", "email": "alice@example.org"},
+    {"name": "Bob Sample", "affiliation": "Department of Typesetting, Sample University", "email": "bob@example.org"}
+  ],
+  "note": "2D 夹具作者（虚构）。check_anonymization 的反例用这两个名字与单位做泄露探针。"
+}

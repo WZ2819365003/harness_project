@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "generated_at": "2026-09-23T00:00:00",
+  "note": "SYNTHETIC 夹具（2C）：check_figure_spec 只读 key / status；数值与 lib/tests/fixtures/synthetic 一致，不是真实测量。",
+  "entries": [
+    {"key": "syn.mape.baseline", "kind": "numeric", "status": "verified", "label": "【合成】基线模型的 MAPE",
+     "metric_id": "mape", "experiment_id": "E_base", "better": "lower", "value_kind": "ratio", "unit": "",
+     "precision": 4, "allowed_views": ["decimal_4", "percent_1"], "raw_value": "0.0875"},
+    {"key": "syn.mape.current", "kind": "numeric", "status": "verified", "label": "【合成】当前模型的 MAPE",
+     "metric_id": "mape", "experiment_id": "E_cur", "better": "lower", "value_kind": "ratio", "unit": "",
+     "precision": 4, "allowed_views": ["decimal_4", "percent_1"], "raw_value": "0.024166666666666666"},
+    {"key": "syn.mape.pending_demo", "kind": "numeric", "status": "pending", "label": "【合成】待核示例键",
+     "metric_id": "mape", "experiment_id": "E_cur", "better": "lower", "value_kind": "ratio", "unit": "",
+     "precision": 4, "allowed_views": ["decimal_4"], "raw_value": "0.0242"},
+    {"key": "syn.mape.quarantined_demo", "kind": "numeric", "status": "quarantined",
+     "quarantine_reason": "【合成】隔离示例：测试 figure_key_quarantined 用", "label": "【合成】隔离示例键",
+     "metric_id": "mape", "experiment_id": "E_cur", "better": "lower", "value_kind": "ratio", "unit": "",
+     "precision": 4, "allowed_views": ["decimal_4"], "raw_value": "0.0300"}
+  ]
+}

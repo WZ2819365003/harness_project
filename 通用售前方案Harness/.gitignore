@@ -1,0 +1,26 @@
+node_modules/
+备份/
+
+# 项目数据层不纳入版本管理（harness 只管机制：lib/assets/skills/docs）
+projects/*
+!projects/README.txt
+.current_project
+.current_project.lock
+.workbuddy/
+output/
+logs/
+RECOVERY_REPORT.json
+
+# 案例资源库体积大（含认可稿原图），由知识库抽取 harness 导出，可重建
+assets/案例资源库/
+
+.pytest_cache/
+__pycache__/
+*.pyc
+.DS_Store
+*.bak
+
+# 密钥（勿入库）
+*.key
+.env
+!assets/README.txt

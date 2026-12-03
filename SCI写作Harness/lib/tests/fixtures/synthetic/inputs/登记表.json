@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "path": "evidence/data/synthetic_mape.csv",
+      "source": "SYNTHETIC —— 由 D1 手工构造，不来自任何真实实验",
+      "purpose": "合成 MAPE 夹具：覆盖负差值改善方向、ratio→percent 显示、百分点派生、混合上游状态"
+    }
+  ]
+}

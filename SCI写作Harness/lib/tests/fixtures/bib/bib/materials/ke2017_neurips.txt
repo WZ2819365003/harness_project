@@ -1,0 +1,3 @@
+（2E 夹具材料：代表人工下载的 NeurIPS 2017 论文 PDF。）
+LightGBM: A Highly Efficient Gradient Boosting Decision Tree. NIPS 2017.
+p.3 §3 GOSS; §4 EFB …

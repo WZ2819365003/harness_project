@@ -1,0 +1,115 @@
+0.2.0
+
+# 变更记录
+
+> 测试数一律是**当时全量 `pytest lib/tests -q` 的累计绿数**，不是本任务新增数。
+> 验收人 fable 5.1；执行 opus5（每任务一个冷启动子代理）。
+
+## 0.1.0 —— 2026-09-22 · MVP 切片（D1–D5）
+
+跑通「小证据集导入 → 数值宏生成 → 段落断言绑定检查 → 两目标放行判定」。
+阶段 S0 / S1 / S2.5 / S3 / S5 可用；S2 / S4 / S6 / S7 / S8 在阶段表里 `enabled:false`。
+验收句：验证项目整体 `publication_eligible=false`（三条 `not_implemented:*` 缺口保持待核）。
+
+### D1 · 骨架、契约、schema、夹具、映射表（112 绿）
+- 家族标准骨架：`skills/ lib/{core,evidence_kit,tex_kit,scripts,tests} assets/{contracts,schemas,journals,templates} docs projects logs`
+- 契约：`assets/contracts/闸协议.md`（逐字复制家族版）、`阶段表.json`（计划 §3.3 逐字）、`任务卡模板.md`
+- schema（Draft 2020-12）：`$defs / gate_result / ledger_spec / ledger / claims / method_facts / assertions / gaps`
+- 期刊画像：`assets/journals/TII/regular_paper/initial.json`（最小字段，`calibrated:false`）
+- `lib/core/protocol.py`：`exit_code` **唯一实现** + `run_gate_main` 包装 + CLI 约定（`--target/--json`）；
+  `publication_eligible` 是派生字段，不接受调用方自报
+- `lib/core/paths.py`：`SCI_PROJECT` 优先于 `.current_project`，坏指针硬报错不回落
+- 夹具：`lib/tests/fixtures/{synthetic,real_t1,dag}`；`docs/superpowers/plans/2026-09-22-用例映射表.md`
+- 测试：`test_protocol.py`（退出码真值表逐行）、`test_paths.py`、`test_schemas.py`
+
+### D2 · 台账、派生计算、状态传播、宏（202 绿）
+- `lib/evidence_kit/{metrics.py,ledger.py}`：表达式注册表（`diff / rel_change / pp_diff / ratio_to_percent / mape / mean / nrows`），全 `Decimal`
+- `build_ledger.py` / `check_ledger.py` / `build_evidence_tex.py`：构建器与闸分家（生成器兼判官就看不到判词）
+- 口径定稿：每条存 `exact_value`（未量化）与 `raw_value`（按 `precision` `ROUND_HALF_EVEN`）；
+  **先算后舍**（派生一律读上游 `exact_value`）；`pp_diff` 乘 100；传播序 `quarantined > pending > verified`
+- schema 扩展：`$defs.expression.fn` 加 `nrows`，`ledger` 加 `exact_value`，`original_repr` 只在有 `selector` 时必填
+- 测试：合成全 verified、`0.10004` vs `0.10049` 计算层判不一致、`pp_diff` 错型、未声明视图、混合上游派生 pending、
+  quarantined 不生成宏、sha 变更 → 来源层 block
+
+### D3 · 断言、任务卡、`check_numbers`（483 绿）
+- `lib/tex_kit/{parse.py,binding.py}`：一次解析（注释标记 / 豁免区 / 裸数字 / 按段分组），两个消费者共用
+- `build_assertions.py`（含 `--freeze`）、`check_outline.py`、`build_writing_tasks.py`、`check_numbers.py`、`build_claim_index.py`
+- 授权源 = `outline/assertions.lock.json`：`.tex` 注释（`% @keys …`）与工作副本 `assertions.json` 都扩大不了授权
+- 新规则登记：`check_numbers.direction_word_mismatch`(block)、`check_outline.assertions_changed_after_freeze`(block)、
+  `build_assertions.assertions_already_frozen`(warn)、`build_writing_tasks.claims_not_frozen`(warn)
+- `--freeze` 冻的是**磁盘上审定后的那一份**，不重新解析大纲
+
+### D4 · runner、目标映射、状态持久化与失效传播（331 绿）
+- `lib/core/state.py`：阶段表、产物指纹（含 `depends` 递归闭包，排除 `rebuildable_indexes`，缺失记 `MISSING`）、
+  失效传播（穿过 `enabled:false` 的节点，只朝下游）
+- `harness_start.py` / `harness_run.py`（`status` / `run`）、`check_scoping.py`、`check_research_readiness.py`、`build_claim_lock.py`
+- 缺口台账 `台账/gaps.json` 由 runner **按阶段汇总**（每条带 `extra.stage`），重跑别的阶段不会把它冲掉
+- 新规则登记：runner `gate_missing`/`gate_output_invalid`(block)、`upstream_forced`(warn)（与 `upstream_not_passed` 一名一级）、
+  `build_claim_lock.claims_already_frozen`(warn)
+- fable 补 `assets/schemas/stages.schema.json`
+
+### D5 · 接线、真实项目冒烟、用例映射表（501 绿 + 2 skip）
+- runner 接线：S5 PASS → 调 `build_claim_index.py` 写 `build/claim_locations.json`；
+  S2.5 PASS → 调 `build_claim_lock.py`（两者统一进 `state.POST_PASS_BUILDERS`，排在产物检查之前）
+- 新规则实现：runner `product_missing`(block)——闸全过后本阶段声明的**非 glob** 产物仍不在盘上 → 阶段 FAIL
+  （glob 产物不在此列：「几个才算够」是闸的判断）
+- `台账/stages.json` 过 `stages.schema.json` 的测试（`harness_start` 后 / PASS 后 / FAIL 后 / `--force` 后 / `product_missing` 后）
+- 新测试 `lib/tests/test_d5_runner_wiring.py`（16 条）与 `lib/tests/test_d5_pointer.py`（4 条：
+  把「无活动项目指针」两个分支挪到 tmp 影子树上跑；`test_paths.py` 原来那两条在真树 `.current_project`
+  非空时会 skip，而 D5 按任务卡建项目后它就一直非空——只在「本机恰好没活动项目」时才跑的测试等于没有）
+- 真实验证项目 `projects/20260922_城市负荷预测/`（南网地市负荷预测素材）与合成冒烟项目 `projects/20260922_合成夹具/`
+  跑完 S0 → S1 → S2.5 → S3 → S5 两目标；`README.md` 补「一轮命令」；用例映射表逐行勾选
+
+### 未实现（后续切片）
+Codex 调用器（`lib/review_core/codex_call.py`）、S2 文献与定位、S4 分析图表、S6 拼装与编译（tectonic）、
+S7 终审与交付（`build_submission.py`、签署）、S8 返修、英文文风闸、近似复用闸、匿名与元数据、钩子。
+- D6（修复轮）：Codex 实施审查第 1 轮 13 条假绿路径全部修复（反例先红后绿，53 条回归）；`evidence_kit/tex.py` 单一真源；runner 按依赖闭包汇总资格并持久化 `summary`；测试 503 → 556。
+- D7（修复轮 2）：Codex 实施审查第 2 轮 6 条边界假绿全部修复（反例先红后绿，43 条回归）；
+  `paper/evidence.tex` 改**整文件确定性比对**（只豁免 `% 生成时间：` 一行，删掉解析回读）；
+  核验记录与状态一律**从 spec 重推**（`derive_verification()` 为 build 与 check 的唯一真源，
+  继承的 source 记录带 `inherited_from`）；人工核验记录必须绑已登记材料；
+  `summary.gap` 与 `GateResult.has_gap` 同一口径；断言表结构与类型完整校验；
+  `check_numbers` 的「有效正文」按段判（去不产正文的命令后 ≥ 20 个字母）；测试 556 → 599。
+
+## 0.2.0 —— 2026-09-23 · 切片 2：审阅稿 PDF 全链路（待 fable 验收 v0.2）
+
+计划：`docs/superpowers/plans/2026-09-23-SCI写作Harness-切片2.md`（§6–§11 为设计审查与 2A–2E 裁决，§12 为 2F 任务卡，§13 为占位图模式）。
+S2 / S4 / S6 启用；S2.5 的 `not_implemented:preflight_review` 换成真实的 Codex 前置复核缺口 `preflight_missing:<J>`。
+验收句：真实项目产出 `输出/审阅稿/paper_REVIEW_ONLY.pdf`（IEEEtran 双栏、首页水印、2 张图、参考文献可见），
+`publication_eligible[review]` 只到 S0、S1，缺口清单非空；`run S6 --target submission` → `upstream_not_passed`。
+
+### 2A · 漂移修复与公共 API 冻结（740 绿）
+- stages v2（每阶段 review / submission 两槽）、`migrate_stages.py`、阶段表 v2（`rule_inputs` / `post_pass_builders` / argv 闸条目）、
+  缺口清单生成器（按 gap_id 去重、出现阶段、未重验标记）、`ledger_spec` 声明侧拒 `inherited_from`、C2 独立证据键与实验协议闸、
+  `pdf_kit/common.py`、`review_core` / `figure_kit.manifest` 公共接口冻结。
+
+### 2B · Codex 调用核心与独立复核（验收 118 绿）
+- `review_core.{codex_call,packet,verdict,judgment,criteria}`、`review_judgment.py`（preflight / section / final；`--run` / `--check`）、
+  假 Codex 16 种故障形态、预算与失败分类、记录指纹与失效、`check_research_readiness` 接 preflight。
+
+### 2C · 图表生产 S4（验收 155 绿）
+- `figure_kit.{sci_style,charts,plot_data,save,spec,review}`、`check_figure_spec` / `check_figure_style` / `draw_figures` / `review_figures`、
+  `图表风格契约.md` 1.0、控制器复现与预期绘图数据比对。
+
+### 2D · 编译 S6（验收 149 绿）
+- IEEEtran 模板、`build_main_tex` / `compile_paper`（锁定 bundle、干净临时目录）、五道闸（compile / limits / assembly / layout / anonymization）、
+  水印文字层 + 像素双验、`build_review_pdf`。
+
+### 2E · 文献 S2（验收 163 绿）
+- `tex_kit.bib`、`verify_bib`（Crossref / DataCite、缓存、网络故障与身份分记）、`check_bib`、`bib_confirm`（只认人手写确认）、
+  `build_citation_candidates` / `check_citations`（S5）。
+
+### 2F · 集成冒烟（1335 → 见验收记录的全量数）
+- 真实项目 `projects/20260922_城市负荷预测/`：stages v2 迁移；`paper.json` 补 `sections/index_terms/contact_email/codex_budget/anonymous`；
+  `authorship.json`（占位作者 + `ai_use`）、`symbols.json`、`experiments.json`；台账 `unit` 改 `points`、C2 独立键；21 条文献转 `refs.bib`
+  （无一编造 DOI，11 条由 Crossref 自动核定回填）；定位表 3 行；两张图的规格与派生数据（隔离键 T1-02 不进图）；五节英文正文。
+- 真 Codex：8 次调用（schema 探测 2、preflight 第 1 轮 3、第 2 轮 3），2 次 `auth_or_quota` 后停；J8 判「对数空间平方损失梯度有界」不成立 →
+  撤回并收缩 T2 为正态工作模型下的结论；J3 / J1 意见落到主张收缩（观察差值、不主张文献新意）。原话与收缩见 `台账/reviews/2F_preflight_第*轮_摘要.md`。
+- 代码（各有 `test_2f_*` 先红后绿）：`codex_call.schema_for_cli()`（宽 schema 交 CLI、本地全 schema 校验）；画图任务书首选控制器解释器；
+  `draw_figures --placeholder` + `figure_kit/placeholder.py` + `check_figure_style` 的 `figure_placeholder:<name>` 缺口 + manifest 可选字段
+  `placeholder/placeholder_prompt`；`verdict.refresh_records` 接图复核记录（`figure_kit.review_fingerprint`）；审阅稿 README「状态摘要」；
+  `test_2a_a1_chain.py` 桩换回真闸。
+- 未做：Codex 实施审查与修复轮（额度用尽）；两张图仍是占位；S2 定位论断待用户手写确认。
+- 2026-09-23 追加：LaTeX→Word 导出与回收模块（`export_docx` / `check_docx` / `word_diff`，pandoc 3.11）；文献确认允许 agent 起草（记 `by_agent`，不设门禁）。测试 1531。
+- 2026-09-24：Word 导出默认改为 IEEE 双栏版式（版心从 LaTeX PDF 实测；Word 原生编号陈列公式；`compare_layout.py` 用真 Word 渲染并排比对；`--layout single` 保留）。测试 1585。
+- 2026-09-24（W5）：运行期复核改为驱动模型作答（导出待作答包 → 新会话作答 → `--ingest`，不指定模型、不调 Codex）；Word 改为 Markdown + 样式参数文件 + `render_docx.py`，S6 编译通过后自动重出并用真 Word 比对版式。测试 1659。

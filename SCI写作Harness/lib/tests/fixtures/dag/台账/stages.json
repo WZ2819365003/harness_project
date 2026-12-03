@@ -1,0 +1,377 @@
+{
+  "version": 2,
+  "S0": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "b136d464c800413a5f5f390b8840cd7e5096224dec5aa0e8211ab0753895786a",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "b136d464c800413a5f5f390b8840cd7e5096224dec5aa0e8211ab0753895786a",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S1": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "00f69d69cde5cc5550936a7ce299ff594ebcaa20221eacb9e41591e21de0f57c",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "a28e6f6980b9569d66252285922ab7bb897b63dda9e45142e156a2533810b875",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S1_5": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "904884358b55b231c8303779a4d3735ff3b9651ea721f9bb7d2bfb523dfd82b5",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "b727fce7d8e2dc4a91e51ddb20f645982266f29b74c2aa60384753c12e120eef",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S2": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "df826559c761569b180722ed3bcae664e532401506193d0a9bd9b1db66278816",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "ed8bdb8ecff3a182ab75055e7c68f23441ffb695c549aaf64da7d2ce1efd529d",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S2_5": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "f8fb70c54ab7d598bff3ce2d2865b12ef4e541f19267e7d70eddf627af7ca8c7",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "455ba8701131bcb65cd158f1d66985fb99d8887287bc54d5eaf9497c808381f1",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S3": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "47ec6f626fbcaf4984057e9736f914948cac2b150ee2c30e7ae4b88c0550a5c4",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "c16350128b5ecd4be66cb7723b1859a3c837edd7c5ab9a54bca94f49fa3dc812",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S4": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "3efa692a9870969cd5a35c7d2cb023b3d7bf487a6ebd91ea0cc88719d2618500",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "c2151024be7c235a23d35005b352ca826afeab5424d0760010a300e606d656c3",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S5": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "06540016ef81055be19da810a75ae5663ff90210f556a96d89e51b128abd5574",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "8f843dc614fce23f5fcf0599e5354e841e35f9d473d90a338b53c603e822d552",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S6": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "682afd8758dab714e17b173edddd803096911276b610244d49dbca71154bca93",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "9655d9433c3afc04f1501ba5bea44431bdc94a715ece57c88c775aadec3dc3cc",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S7": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "762f622250c2727484eca03b131778e1b77ae658468d8f1b551fc9261170355a",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "bc57c59322c4b4d31823f93a2dbbc91f80a636ddecdf9216f2ca53c85a8552a2",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "S8": {
+    "review": {
+      "status": "PASS",
+      "fingerprint": "89449e1ed466212ee85f15c5440868715833ee44c9fa069c0243cd6e1c484c41",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "review",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submission": {
+      "status": "PASS",
+      "fingerprint": "5286d2fe2e6f40fc0a0cb4df912ac08d2a2f192dfff83dc5effafcce4f1b02b1",
+      "updated_at": "2026-09-23T00:00:00",
+      "forced": null,
+      "summary": {
+        "target": "submission",
+        "block": 0,
+        "gap": 0,
+        "warn": 0,
+        "eligible": true,
+        "gap_ids": [],
+        "warn_rules": []
+      },
+      "rule_inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

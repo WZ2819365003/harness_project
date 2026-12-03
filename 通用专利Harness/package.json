@@ -1,0 +1,25 @@
+{
+  "name": "patent-harness",
+  "version": "1.2.0",
+  "description": "通用专利 Harness —— 配置驱动生成《专利技术交底书》Word",
+  "private": true,
+  "scripts": {
+    "test": "python3 -m pytest lib/tests -q",
+    "start": "python3 lib/scripts/harness_start.py",
+    "preprocess": "python3 lib/scripts/preprocess.py",
+    "outline:check": "python3 lib/scripts/check_outline_coverage.py",
+    "pillar:check": "python3 lib/scripts/check_pillar_alignment.py",
+    "risk:queries": "python3 lib/scripts/build_search_queries.py",
+    "risk:init": "python3 lib/scripts/analyze_grant_prospect.py --init",
+    "risk:check": "python3 lib/scripts/check_grant_risk.py",
+    "tasks:build": "python3 lib/scripts/build_writing_tasks.py",
+    "draft:check": "python3 lib/scripts/check_draft_scope.py",
+    "gen": "node lib/scripts/generate_docx.js",
+    "assembly:check": "python3 lib/scripts/check_assembly.py",
+    "headers:check": "python3 lib/scripts/check_table_headers.py",
+    "verify": "python3 lib/scripts/verify_patent.py --final"
+  },
+  "dependencies": {
+    "docx": "^8.5.0"
+  }
+}

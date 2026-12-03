@@ -1,0 +1,18 @@
+# 活动项目与案例材料不入库
+projects/*
+!projects/README.txt
+案例/
+
+# 运行日志（目录保留，内容不入库）
+logs/*
+!logs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# macOS
+.DS_Store
+!assets/README.txt

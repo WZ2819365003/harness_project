@@ -1,0 +1,33 @@
+{
+  "name": "bid-harness",
+  "version": "2.1.1",
+  "description": "通用投标 Harness 框架 —— 配置驱动生成格式合规的投标技术标 Word",
+  "private": true,
+  "scripts": {
+    "test": "python3 -m pytest lib/tests -q",
+    "test:unittest": "PYTHONPATH=lib/scripts python3 -m unittest discover -s lib/tests",
+    "start": "python3 lib/scripts/harness_start.py --write-project",
+    "preprocess": "python3 lib/scripts/preprocess_inputs.py",
+    "init": "python3 lib/scripts/init_from_inputs.py",
+    "init:sg": "python3 lib/scripts/init_from_inputs.py --grid 南网",
+    "init:nw": "python3 lib/scripts/init_from_inputs.py --grid 国网",
+    "parse-template": "python3 lib/scripts/parse_template.py",
+    "fill": "python3 lib/scripts/fill_template.py",
+    "p2p:detect": "python3 lib/scripts/build_point_to_point.py --detect",
+    "p2p:build": "python3 lib/scripts/build_point_to_point.py --build --register",
+    "doctor": "python3 lib/scripts/harness_doctor.py",
+    "tasks:build": "python3 lib/scripts/build_writing_tasks.py --write",
+    "format:retrieve": "python3 lib/scripts/retrieve_format_reference.py",
+    "prompts:snapshot": "python3 lib/scripts/snapshot_prompts.py",
+    "draft:check": "python3 lib/scripts/check_draft_scope.py",
+    "matrix": "python3 lib/scripts/build_compliance_matrix.py --write",
+    "compare": "python3 lib/scripts/compare_with_reference.py",
+    "gen": "node lib/scripts/generate_docx.js",
+    "verify": "python3 lib/scripts/verify_bid.py",
+    "verify:final": "python3 lib/scripts/verify_bid.py --final",
+    "知识库": "lib/scripts/kb"
+  },
+  "dependencies": {
+    "docx": "^8.5.0"
+  }
+}

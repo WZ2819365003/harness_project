@@ -1,0 +1,7 @@
+# 人工确认（2E 夹具）：身份已由 Crossref 自动核定；本文件只登记定位论断的支持性（bib_confirm --claims-only）。
+姓名: 张明
+日期: 2026-09-20
+材料: bib/materials/hyndman2006.txt
+
+论断: | Hyndman & Koehler 2006 | M3 竞赛等公开序列 | 点预测误差度量比较，提出 MASE | MAE/MAPE/MASE | 讨论通用精度度量，未涉及非对称竞赛评分 | [bib:hyndman2006 p.684 §3] |
+定位: p.684 §3

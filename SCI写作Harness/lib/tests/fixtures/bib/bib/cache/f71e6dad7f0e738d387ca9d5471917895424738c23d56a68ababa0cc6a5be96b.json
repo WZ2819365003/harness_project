@@ -1,0 +1,88 @@
+{
+  "kind": "crossref_work",
+  "url": "https://api.crossref.org/works/10.1016/j.ijforecast.2006.03.001",
+  "http_status": 200,
+  "fetched_at": "2026-09-23T10:00:00+08:00",
+  "response": {
+    "status": "ok",
+    "message-type": "work",
+    "message-version": "1.0.0",
+    "message": {
+      "DOI": "10.1016/j.ijforecast.2006.03.001",
+      "type": "journal-article",
+      "title": [
+        "Another look at measures of forecast accuracy"
+      ],
+      "subtitle": [],
+      "author": [
+        {
+          "given": "Rob J.",
+          "family": "Hyndman",
+          "sequence": "first",
+          "affiliation": []
+        },
+        {
+          "given": "Anne B.",
+          "family": "Koehler",
+          "sequence": "additional",
+          "affiliation": []
+        }
+      ],
+      "container-title": [
+        "International Journal of Forecasting"
+      ],
+      "short-container-title": [
+        "International Journal of Forecasting"
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2006,
+            10
+          ]
+        ]
+      },
+      "published": {
+        "date-parts": [
+          [
+            2006,
+            10
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2006,
+            10
+          ]
+        ]
+      },
+      "journal-issue": {
+        "issue": "4",
+        "published-print": {
+          "date-parts": [
+            [
+              2006,
+              10
+            ]
+          ]
+        }
+      },
+      "volume": "22",
+      "issue": "4",
+      "page": "679-688",
+      "publisher": "Elsevier BV",
+      "ISSN": [
+        "0169-2070"
+      ],
+      "URL": "https://doi.org/10.1016/j.ijforecast.2006.03.001",
+      "prefix": "10.1016",
+      "member": "78",
+      "source": "Crossref",
+      "score": 1,
+      "reference-count": 25
+    }
+  },
+  "_fixture_note": "真实 Crossref 响应（2026-09-23 取），字段按 2E 夹具精简，结构不变"
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "深化大纲"
+  short_description: "结合项目素材与同类范例，将三级大纲深化为四至五级写作施工图"
+  default_prompt: "使用 $深化大纲，按项目路由选择大纲范例资产，把已确认的三级大纲深化成四至五级写作指引。"

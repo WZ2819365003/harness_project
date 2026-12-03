@@ -1,0 +1,36 @@
+{
+  "sha256": "cbf7f8339aea0f57490514f8d94ce0972fdf6e1664f76e51eed85fda994cd3eb",
+  "frozen_at": "2026-09-22",
+  "frozen_by": "fable",
+  "assertions": {
+    "version": 1,
+    "generated_at": "2026-09-22",
+    "paragraphs": [
+      {
+        "paragraph_id": "exp.p1",
+        "section": "experiments",
+        "claims": [
+          "C_syn"
+        ],
+        "outline_text": "结论句：当前模型在合成评估集上把 MAPE 从基线水平降下来；后接对照口径（同数据、同划分）与边界（只覆盖已观察的 4 天）。",
+        "assertions": [
+          {
+            "assertion_id": "a1",
+            "claim_id": "C_syn",
+            "metric_id": "mape",
+            "experiment_id": "E_cur",
+            "baseline_id": "E_base",
+            "evidence_keys": [
+              "syn.mape.delta",
+              "syn.mape.current",
+              "syn.mape.baseline",
+              "syn.mape.pp"
+            ],
+            "relation": "comparison",
+            "note": "SYNTHETIC。① 计划 §4.1 的 a1 只列了 delta/current/baseline，但同节的合法 .tex 片段还用了 syn.mape.pp——本夹具把 pp 补进授权键，否则「合法片段」会被 key_not_authorized 拦。② syn.mape.baseline 的 experiment_id 是 E_base：比较型断言的键，其 experiment_id 应按 「∈ {assertion.experiment_id, assertion.baseline_id}」判，不是逐字等于（见夹具 README）。"
+          }
+        ]
+      }
+    ]
+  }
+}

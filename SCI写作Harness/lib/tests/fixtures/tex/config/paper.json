@@ -1,0 +1,12 @@
+{
+  "journal": "TII",
+  "article_type": "regular_paper",
+  "stage": "initial",
+  "title": "A Minimal Compilable Fixture for the Assembly and Compilation Gates",
+  "title_candidates": ["A Minimal Compilable Fixture for the Assembly and Compilation Gates"],
+  "submission_mode": "single_blind",
+  "anonymous": false,
+  "sections": ["abstract", "introduction", "experiments"],
+  "index_terms": ["Load forecasting", "Typesetting", "Test fixture"],
+  "note": "2D 夹具（SYNTHETIC）：最小可编译 IEEEtran 工程——摘要 + 2 节、1 图、2 条 bib。只为 S6 闸的正反例，不是真实论文。"
+}

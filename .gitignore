@@ -1,0 +1,44 @@
+# === 数据层：真实项目与行业资产不入库（保留各自的 README.txt 说明）===
+*/projects/*
+!*/projects/README.txt
+*/assets/*
+!*/assets/README.txt
+
+# 运行时产物与输入
+*/输出/
+*/output/
+*/案例/
+*/输入/
+*/参考语料/
+*/备份/
+*/logs/
+
+# 版本控制与缓存
+.git/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# 会话/个人配置
+.current_project
+.current_project.lock
+.replay_baseline.json
+.uploads/
+.workbuddy/
+.claude/
+.codex/
+.agents/
+RECOVERY_REPORT.json
+
+# 密钥
+*.key
+.env
+.env.*
+
+# 系统文件
+.DS_Store
+*.bak
+~$*

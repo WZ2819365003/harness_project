@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "key": "k1",
+  "doi": null,
+  "title": "DAG placeholder",
+  "year": 2026,
+  "venue": null,
+  "source_url": "file:bib/kb/k1/abstract.txt",
+  "license": "unknown",
+  "retrieved_on": "2026-09-27",
+  "stored_files": {
+    "abstract.txt": "86604511c6f896aaca8569babf82ea2ea28e9b605afc28b7a787e3f318c1c771"
+  },
+  "fulltext_allowed": false,
+  "fulltext_basis": {
+    "kind": "not_allowed",
+    "detail": "占位"
+  }
+}

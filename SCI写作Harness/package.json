@@ -1,0 +1,15 @@
+{
+  "name": "sci-writing-harness",
+  "version": "0.1.0",
+  "description": "SCI 写作 Harness —— 把已完成的研究变成可投 IEEE Transactions 类期刊的英文论文；证据台账是事实防火墙，两级交付（审阅稿/投稿包）由 --target 区分",
+  "private": true,
+  "scripts": {
+    "新建项目": "uv run --python 3.12 --with-requirements requirements.txt python lib/scripts/harness_start.py",
+    "状态": "uv run --python 3.12 --with-requirements requirements.txt python lib/scripts/harness_run.py status",
+    "阶段": "uv run --python 3.12 --with-requirements requirements.txt python lib/scripts/harness_run.py",
+    "测试": "uv run --python 3.12 --with-requirements requirements.txt python -m pytest lib/tests -q",
+    "导出Word": "uv run --python 3.12 --with-requirements requirements.txt python lib/scripts/export_docx.py",
+    "Word改动报告": "uv run --python 3.12 --with-requirements requirements.txt python lib/scripts/word_diff.py",
+    "Word版式对比": "uv run --python 3.12 --with-requirements requirements.txt python lib/scripts/compare_layout.py"
+  }
+}

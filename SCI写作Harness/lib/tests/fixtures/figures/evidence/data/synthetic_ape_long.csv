@@ -1,0 +1,9 @@
+day,model,ape
+1,baseline,10.0
+2,baseline,5.0
+3,baseline,10.0
+4,baseline,10.0
+1,current,4.0
+2,current,2.0
+3,current,2.0
+4,current,1.666667

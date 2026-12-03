@@ -1,0 +1,165 @@
+{
+ "status": "ok",
+ "message-type": "work-list",
+ "message-version": "1.0.0",
+ "message": {
+  "facets": {},
+  "total-results": 553011,
+  "items": [
+   {
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         3,
+         26
+        ]
+       ],
+       "date-time": "2026-03-26T00:00:00Z",
+       "timestamp": 1774483200000
+      },
+      "content-version": "unspecified",
+      "delay-in-days": 0,
+      "URL": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    ],
+    "abstract": "<title>Abstract</title>\n                <p>High-resolution multi-step load forecasting becomes particularly difficult when the series contains structured extrem …[trimmed]",
+    "DOI": "10.21203/rs.3.rs-8714881/v1",
+    "type": "posted-content",
+    "is-referenced-by-count": 1,
+    "title": [
+     "High-resolution day-ahead load forecasting under lunar holiday drift using causal wavelet decomposition and event-aware masked learning"
+    ],
+    "author": [
+     {
+      "given": "Nguyen Dong",
+      "family": "Phuong",
+      "sequence": "first",
+      "affiliation": [
+       {
+        "name": "Van Lang University"
+       }
+      ],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Thanh Q.",
+      "family": "Nguyen",
+      "sequence": "additional",
+      "affiliation": [
+       {
+        "name": "Trường ĐH Nguyễn Tất Thành"
+       }
+      ],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "link": [
+     {
+      "URL": "https://www.researchsquare.com/article/rs-8714881/v1",
+      "content-type": "text/html",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+     }
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2026,
+       3,
+       26
+      ]
+     ]
+    },
+    "URL": "https://doi.org/10.21203/rs.3.rs-8714881/v1"
+   },
+   {
+    "DOI": "10.33140/jeee.02.03.12",
+    "title": [
+     "Holiday Load Power Forecasting Based on SOIF-PAMAM method"
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2023,
+       9,
+       6
+      ]
+     ]
+    },
+    "container-title": [
+     "Journal of Electrical Electronics Engineering"
+    ],
+    "abstract": "<jats:p>Focusing on the particularity of holiday load, in this paper, a periodic autoregressive moving average model (PAMAM) algorithm based on selecting optima …[trimmed]",
+    "is-referenced-by-count": 0,
+    "type": "journal-article",
+    "URL": "https://doi.org/10.33140/jeee.02.03.12"
+   },
+   {
+    "abstract": "<jats:p>Load forecasting plays an important role in building business strategies, ensuring reliability and safe operation for any electrical system. There are m …[trimmed]",
+    "DOI": "10.26480/jtin.01.2021.01.05",
+    "type": "journal-article",
+    "is-referenced-by-count": 1,
+    "title": [
+     "LOAD FORECASTING FOR MONTHS OF THE LUNAR NEW YEAR HOLIDAY USING STANDARDIZED LOAD PROFILE AND SUPPORT REGRESSION VECTOR: CASE STUDY HO CHI MINH CITY"
+    ],
+    "author": [
+     {
+      "given": "Tuan-Dung",
+      "family": "Nguyen",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     },
+     {
+      "given": "Thanh-Phuong",
+      "family": "Nguyen",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "JOURNAL OF TECHNOLOGY &amp; INNOVATION"
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2020,
+       3,
+       2
+      ]
+     ]
+    },
+    "URL": "https://doi.org/10.26480/jtin.01.2021.01.05"
+   }
+  ],
+  "items-per-page": 3,
+  "query": {
+   "start-index": 0,
+   "search-terms": "lunar calendar holiday load forecasting"
+  }
+ }
+}

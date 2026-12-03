@@ -1,0 +1,159 @@
+{
+ "status": "ok",
+ "message-type": "work-list",
+ "message-version": "1.0.0",
+ "message": {
+  "facets": {},
+  "total-results": 8420588,
+  "items": [
+   {
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2016,
+         7,
+         1
+        ]
+       ],
+       "date-time": "2016-07-01T00:00:00Z",
+       "timestamp": 1467331200000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+     }
+    ],
+    "DOI": "10.1016/j.ijforecast.2015.11.011",
+    "type": "journal-article",
+    "is-referenced-by-count": 1277,
+    "title": [
+     "Probabilistic electric load forecasting: A tutorial review"
+    ],
+    "author": [
+     {
+      "given": "Tao",
+      "family": "Hong",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Shu",
+      "family": "Fan",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "International Journal of Forecasting"
+    ],
+    "link": [
+     {
+      "URL": "https://api.elsevier.com/content/article/PII:S0169207015001508?httpAccept=text/xml",
+      "content-type": "text/xml",
+      "content-version": "vor",
+      "intended-application": "text-mining"
+     }
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2016,
+       7
+      ]
+     ]
+    },
+    "URL": "https://doi.org/10.1016/j.ijforecast.2015.11.011"
+   },
+   {
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         1983,
+         1,
+         1
+        ]
+       ],
+       "date-time": "1983-01-01T00:00:00Z",
+       "timestamp": 410227200000
+      },
+      "content-version": "vor",
+      "delay-in-days": 0,
+      "URL": "https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/IEEE.html"
+     }
+    ],
+    "DOI": "10.1109/proc.1983.12562",
+    "type": "journal-article",
+    "is-referenced-by-count": 94,
+    "title": [
+     "Spatial electric load forecasting: A tutorial review"
+    ],
+    "author": [
+     {
+      "given": "H.L.",
+      "family": "Willis",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "J.E.D.",
+      "family": "Northcote-Green",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "Proceedings of the IEEE"
+    ],
+    "link": [
+     {
+      "URL": "http://xplorestaging.ieee.org/ielx5/5/31322/01456830.pdf?arnumber=1456830",
+      "content-type": "unspecified",
+      "content-version": "vor",
+      "intended-application": "similarity-checking"
+     }
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       1983
+      ]
+     ]
+    },
+    "URL": "https://doi.org/10.1109/proc.1983.12562"
+   }
+  ],
+  "items-per-page": 2,
+  "query": {
+   "start-index": 0,
+   "search-terms": "probabilistic electric load forecasting tutorial review"
+  }
+ }
+}

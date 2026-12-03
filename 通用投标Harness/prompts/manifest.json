@@ -1,0 +1,118 @@
+{
+  "version": "2026.11.04-v2.1.1-single-child-heading",
+  "description": "通用投标 Harness 核心提示词与流程文件版本清单，用于项目级快照追溯。",
+  "files": [
+    {
+      "path": "assets/methodology.md",
+      "purpose": "核心方法论"
+    },
+    {
+      "path": "skills/大纲生成/references/0_任务规划者.md",
+      "purpose": "规划者提示词"
+    },
+    {
+      "path": "skills/标书理解/references/1_投标理解者.md",
+      "purpose": "理解者提示词"
+    },
+    {
+      "path": "skills/逐块撰写/references/2_标书写作者.md",
+      "purpose": "通用写作者提示词"
+    },
+    {
+      "path": "skills/逐块撰写/prompts/写作子代理.md",
+      "purpose": "携带论证安排及邻节摘要的生成提示词"
+    },
+    {
+      "path": "skills/逐块撰写/prompts/对标审子代理.md",
+      "purpose": "按内容适配而非固定段式审查"
+    },
+    {
+      "path": "skills/终极审查/references/3_标书审查者.md",
+      "purpose": "用户明确仅查硬问题时的有限范围审查参考"
+    },
+    {
+      "path": "skills/终极审查/SKILL.md",
+      "purpose": "成稿审后机械终检与视觉抽验"
+    },
+    {
+      "path": "skills/逐块撰写/SKILL.md",
+      "purpose": "分块写作、材料完成后默认独立AI评分及一次整改"
+    },
+    {
+      "path": "skills/AI标书审查/SKILL.md",
+      "purpose": "干净代理基于处理材料逐项评分、优缺点评价与整改交接"
+    },
+    {
+      "path": "skills/AI标书审查/references/报告结构.md",
+      "purpose": "详细评分、优缺点和一次整改报告契约"
+    },
+    {
+      "path": "skills/AI标书审查/references/国网南网公开评审依据.md",
+      "purpose": "公开研究证据及可用边界，不代替本标评分规则"
+    },
+    {
+      "path": "skills/原文精修/SKILL.md",
+      "purpose": "承接审查意见及成品局部订正"
+    },
+    {
+      "path": "skills/原文精修/references/审查意见整改.md",
+      "purpose": "一次整改、保留优点、同步源稿及状态记录"
+    },
+    {
+      "path": "skills/拼装出件/SKILL.md",
+      "purpose": "默认独立评分与一次整改完成后的框架组装及对账"
+    },
+    {
+      "path": "skills/拼装出件/references/4_文档组装者.md",
+      "purpose": "组装者提示词"
+    },
+    {
+      "path": "skills/逐块撰写/references/参照成品写作/SKILL.md",
+      "purpose": "范式A单块成品对标写作"
+    },
+    {
+      "path": "assets/contracts/块级要素契约.md",
+      "purpose": "块级要素契约"
+    },
+    {
+      "path": "skills/深化大纲/SKILL.md",
+      "purpose": "按项目路由选择范例资产并生成四至五级大纲施工图"
+    },
+    {
+      "path": "skills/深化大纲/references/refinement-contract.md",
+      "purpose": "通用大纲深化产物、结构原型与素材契约"
+    },
+    {
+      "path": "assets/大纲范例/服务类/_索引.md",
+      "purpose": "首批接入的服务类大纲范例资产索引"
+    },
+    {
+      "path": "skills/投标总纲/references/流水线总览.md",
+      "purpose": "流水线总览"
+    },
+    {
+      "path": "skills/投标总纲/references/Cursor_ClaudeCode流水线.md",
+      "purpose": "Claude Code落地流程"
+    },
+    {
+      "path": "skills/标书理解/references/范式A_有参考标书.md",
+      "purpose": "范式A流程"
+    },
+    {
+      "path": "skills/标书理解/references/范式B_无参考标书.md",
+      "purpose": "范式B流程"
+    },
+    {
+      "path": "skills/投标总纲/SKILL.md",
+      "purpose": "默认流程总入口"
+    },
+    {
+      "path": "skills/逐块撰写/prompts/成稿审.md",
+      "purpose": "用户明确仅查硬问题时的提示词"
+    },
+    {
+      "path": "skills/AI生图/SKILL.md",
+      "purpose": "独立评分及一次整改之后的生图接线"
+    }
+  ]
+}

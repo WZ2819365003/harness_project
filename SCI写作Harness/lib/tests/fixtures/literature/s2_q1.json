@@ -1,0 +1,28 @@
+{
+ "total": 2,
+ "offset": 0,
+ "data": [
+  {
+   "paperId": "fixture0000000000000000000000000000000001",
+   "externalIds": {"CorpusId": 1},
+   "title": "Interactive generalized additive model and its applications in electric load forecasting.",
+   "year": 2023,
+   "venue": "arXiv.org",
+   "authors": [{"authorId": "1", "name": "Linxiao Yang"}, {"authorId": "2", "name": "Rui Ren"}],
+   "abstract": null,
+   "openAccessPdf": {"url": "https://arxiv.org/pdf/2310.15662", "status": "GREEN", "license": null},
+   "citationCount": 3
+  },
+  {
+   "paperId": "fixture0000000000000000000000000000000002",
+   "externalIds": {"DOI": "10.9999/FIXTURE.S2.0002"},
+   "title": "A constructed fixture paper on holiday-aware load forecasting",
+   "year": 2022,
+   "venue": "Fixture Journal of Load Forecasting",
+   "authors": [{"authorId": "3", "name": "A. Fixture"}],
+   "abstract": "Constructed abstract for tests only.",
+   "openAccessPdf": {"url": "https://example.org/fixture.pdf", "status": "GOLD", "license": "CCBY"},
+   "citationCount": 7
+  }
+ ]
+}

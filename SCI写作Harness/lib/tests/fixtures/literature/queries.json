@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "written_by": "test fixture",
+  "written_on": "2026-09-27",
+  "basis": ["config/positioning.md", "config/claims.json"],
+  "queries": [
+    {"id": "q1", "text": "lunar calendar holiday load forecasting", "lang": "en", "topic": "moving holidays"},
+    {"id": "q2", "text": "probabilistic electric load forecasting tutorial review", "lang": "en", "topic": "reviews"}
+  ]
+}

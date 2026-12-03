@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/xv6Y7lPY0VutH7SFFXgSqzvhLxE</id>
+  <title>arXiv Query: search_query=all:holiday AND all:load AND all:forecasting&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-09-27T10:25:35Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:holiday+AND+(all:load+AND+all:forecasting)&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>13</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1603.01376v1</id>
+    <title>Lasso estimation for GEFCom2014 probabilistic electric load forecasting</title>
+    <updated>2016-03-04T08:39:22Z</updated>
+    <link href="https://arxiv.org/abs/1603.01376v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1603.01376v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a methodology for probabilistic load forecasting that is based on lasso (least absolute shrinkage and selection operator) estimation. The model considered can be regarded as a bivariate tim …[trimmed]</summary>
+    <category term="stat.AP" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2016-03-04T08:39:22Z</published>
+    <arxiv:comment>appears in the special issue Probabilistic Energy Forecasting of the International Journal of Forecasting</arxiv:comment>
+    <arxiv:primary_category term="stat.AP"/>
+    <arxiv:journal_ref>International Journal of Forecasting, 32.3 (2016) 1029-1037</arxiv:journal_ref>
+    <author>
+      <name>Florian Ziel</name>
+    </author>
+    <author>
+      <name>Bidong Liu</name>
+    </author>
+    <arxiv:doi>10.1016/j.ijforecast.2016.01.001</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.ijforecast.2016.01.001" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1809.03561v1</id>
+    <title>Quantile Regression for Qualifying Match of GEFCom2017 Probabilistic Load Forecasting</title>
+    <updated>2018-09-10T19:31:15Z</updated>
+    <link href="https://arxiv.org/abs/1809.03561v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1809.03561v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a simple quantile regression-based forecasting method that was applied in a probabilistic load forecasting framework of the Global Energy Forecasting Competition 2017 (GEFCom2017). The hour …[trimmed]</summary>
+    <category term="stat.AP" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.CO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ME" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.OT" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-09-10T19:31:15Z</published>
+    <arxiv:comment>accepted for International Journal of Forecasting</arxiv:comment>
+    <arxiv:primary_category term="stat.AP"/>
+    <arxiv:journal_ref>International Journal of Forecasting, 35.4 (2019) 1400-1408</arxiv:journal_ref>
+    <author>
+      <name>Florian Ziel</name>
+    </author>
+    <arxiv:doi>10.1016/j.ijforecast.2018.07.004</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.ijforecast.2018.07.004" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2310.15662v1</id>
+    <title>Interactive Generalized Additive Model and Its Applications in Electric Load Forecasting</title>
+    <updated>2023-10-24T09:17:47Z</updated>
+    <link href="https://arxiv.org/abs/2310.15662v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2310.15662v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Electric load forecasting is an indispensable component of electric power system planning and management. Inaccurate load forecasting may lead to the threat of outages or a waste of energy. Accurate e …[trimmed]</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-10-24T09:17:47Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Linxiao Yang</name>
+    </author>
+    <author>
+      <name>Rui Ren</name>
+    </author>
+    <author>
+      <name>Xinyue Gu</name>
+    </author>
+    <author>
+      <name>Liang Sun</name>
+    </author>
+  </entry>
+</feed>

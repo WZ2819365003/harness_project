@@ -1,0 +1,18 @@
+% 本文件由 lib/scripts/build_evidence_tex.py 从 evidence/ledger.json 生成——**请勿手改**。
+% 正文里每一个结果类数字只能以 \EV / \EVd 宏出现；手敲数字会被 check_numbers 拦下。
+% 手改这份文件（哪怕只是加一行注释）会被 check_ledger 的 evidence_tex_mismatch 拦下（D7 裁决 1：整文件比对）。
+% 生成时间：2026-09-23T00:00:00
+% 台账声明指纹：—…
+%
+% —— pending 证据键（宏照生成；研究缺口未闭合，投稿目标下阻断）——
+%   （无）
+% —— quarantined 证据键（**不生成宏**；正文引用即编译错）——
+%   （无）
+
+\makeatletter
+\newcommand{\EV}[2][default]{\@ifundefined{EV@#2@#1}{\PackageError{evidence}{Unknown evidence key/view #2/#1}{}}{\csname EV@#2@#1\endcsname}}
+\newcommand{\EVd}[1]{\EV[delta]{#1}}
+% td.demo.mape（verified；value；单位 —；precision 2）
+\expandafter\def\csname EV@td.demo.mape@default\endcsname{8.83}
+\expandafter\def\csname EV@td.demo.mape@decimal_2\endcsname{8.83}
+\makeatother

@@ -1,0 +1,24 @@
+# SCI 写作 Harness · Python 依赖
+# 一律用：uv run --python 3.12 --with-requirements requirements.txt python …
+# 实测锁定版本见 requirements.lock.md
+
+# —— MVP 切片用到 ——
+jsonschema>=4.23
+pytest>=8
+
+# —— 后续切片（先声明，MVP 不用）——
+pandas>=2.2
+numpy>=2.0
+matplotlib>=3.8
+pypdf
+pdfplumber
+requests
+bibtexparser>=2.0
+pylatexenc
+sympy
+
+# —— 切片 2 ——
+pillow
+
+# —— W2（LaTeX→Word 导出与回收）——
+python-docx

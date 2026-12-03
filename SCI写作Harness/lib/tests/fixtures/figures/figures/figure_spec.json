@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "figures": [
+    {
+      "name": "fig_ablation",
+      "kind": "bar",
+      "question": "当前模型的 MAPE 比基线低多少（四天合成样本）？",
+      "allowed_conclusion": "在四天合成样本上，当前模型的 MAPE 低于基线（只陈述已观察样本）。",
+      "data": [
+        {"file": "data/synthetic_ape_long.csv", "columns": ["model", "ape"], "unit": "%",
+         "evidence_keys": ["syn.mape.baseline", "syn.mape.current"]}
+      ],
+      "comparison": {"baseline_id": "E_base", "split_id": null, "information_set": null},
+      "transform": {"filter": null, "aggregate": "mean(ape) by model", "sort": "ape desc", "normalize": null},
+      "error_bars": null,
+      "width": "single",
+      "scale_range": [0.9, 1.0],
+      "series": [
+        {"name": "Baseline", "role": "baseline", "column": "ape | model == baseline", "symbol": null},
+        {"name": "Current", "role": "proposed", "column": "ape | model == current", "symbol": null}
+      ],
+      "emphasis": "Current 与 Baseline 的 MAPE 差",
+      "panels": null,
+      "style_overrides": [],
+      "caption_draft": "MAPE of the baseline and the current model on the four-day synthetic sample."
+    },
+    {
+      "name": "fig_trend",
+      "kind": "line",
+      "question": "逐日绝对百分比误差在四天里怎么变化？",
+      "allowed_conclusion": "四天合成样本里，当前模型每天的绝对百分比误差都不高于基线。",
+      "data": [
+        {"file": "data/synthetic_ape_daily.csv", "columns": ["day", "ape_baseline", "ape_current"], "unit": "%",
+         "evidence_keys": []}
+      ],
+      "comparison": {"baseline_id": "E_base", "split_id": null, "information_set": null},
+      "transform": {"filter": null, "aggregate": null, "sort": null, "normalize": null},
+      "error_bars": null,
+      "width": "single",
+      "scale_range": [0.9, 1.0],
+      "series": [
+        {"name": "Baseline", "role": "baseline", "column": "ape_baseline", "symbol": null},
+        {"name": "Current", "role": "proposed", "column": "ape_current", "symbol": null}
+      ],
+      "emphasis": "Current 每天都在 Baseline 之下",
+      "panels": null,
+      "style_overrides": [],
+      "caption_draft": "Daily absolute percentage error of the baseline and the current model."
+    }
+  ]
+}

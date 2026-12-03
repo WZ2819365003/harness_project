@@ -1,0 +1,10 @@
+{
+  "sha256": "dfa53d4ee98ff889fd32b129d3b02482748d379fcf5732f59b91a291243c288d",
+  "frozen_at": "2026-09-22",
+  "frozen_by": "fable",
+  "assertions": {
+    "paragraphs": [],
+    "note": "DAG 夹具占位产物：只为让指纹算法有文件可哈希，内容无意义。D4 会算真指纹替掉 stages.json 里的 TBD。"
+  },
+  "note": "DAG 夹具占位产物：只为让指纹算法有文件可哈希，内容无意义。D4 会算真指纹替掉 stages.json 里的 TBD。"
+}

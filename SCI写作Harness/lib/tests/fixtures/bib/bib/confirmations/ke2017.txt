@@ -1,0 +1,11 @@
+# 人工确认（2E 夹具）：NeurIPS 2017 论文无 DOI，Crossref 检索无 ≥0.9 候选，转人工。
+姓名: 张明
+日期: 2026-09-20
+材料: bib/materials/ke2017_neurips.txt
+备注: 论文集官网页面与 PDF 首页核对题名、作者、会议与年份。
+
+论断: | Ke et al. 2017 LightGBM | 公开大规模表格基准 | GOSS + EFB 梯度提升树 | 训练耗时与精度 | 通用树模型，训练目标不与负荷竞赛评分对齐 | [bib:ke2017 p.3 §3] |
+定位: p.3 §3
+
+论断: Gradient boosting libraries such as LightGBM \cite{ke2017} outperform earlier implementations in training speed on large tabular data.
+定位: p.3 §3

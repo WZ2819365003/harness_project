@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "experiments": [
+    {
+      "experiment_id": "E_base",
+      "description": "【合成】基线预测器在 4 天合成评估集上的评估（SYNTHETIC，不是任何真实实验）",
+      "forecast_origin": "2026-01-01",
+      "information_set": [
+        {"source": "【合成】synthetic_mape.csv 的历史段（预测起点之前）", "available_at": "2025-12-31", "note": "SYNTHETIC"}
+      ],
+      "purpose": "evaluation",
+      "evaluation_pool_id": "syn_eval_4days",
+      "independent_test": false,
+      "baseline_id": null,
+      "dataset_id": "synthetic_mape",
+      "split_id": null,
+      "source": "SYNTHETIC 夹具（lib/tests/fixtures/synthetic）"
+    },
+    {
+      "experiment_id": "E_cur",
+      "description": "【合成】当前模型（后处理）在同一合成评估集上的评估",
+      "forecast_origin": "2026-01-01",
+      "information_set": [
+        {"source": "【合成】synthetic_mape.csv 的历史段（预测起点之前）", "available_at": "2025-12-31", "note": "SYNTHETIC"}
+      ],
+      "purpose": "evaluation",
+      "evaluation_pool_id": "syn_eval_4days",
+      "independent_test": true,
+      "baseline_id": "E_base",
+      "dataset_id": "synthetic_mape",
+      "split_id": null,
+      "source": "SYNTHETIC 夹具（lib/tests/fixtures/synthetic）"
+    }
+  ]
+}

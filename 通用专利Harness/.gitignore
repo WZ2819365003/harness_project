@@ -1,0 +1,32 @@
+# === 项目数据层（含客户专利内容，绝不入库）===
+projects/*
+!projects/README.txt
+输出/
+.uploads/
+专利交迪书实例/
+
+# === 全局可变指针 / 由 projects/ 派生 ===
+.current_project
+.replay_baseline.json
+
+# === 运行时日志（非框架层）===
+logs/
+
+# === 依赖与缓存 ===
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# === 系统文件 ===
+.DS_Store
+
+# === Word 临时文件 ===
+~$*
+
+# === 密钥 ===
+lib/config/image_api.key
+*.key
+.env
+.env.*
+!assets/README.txt

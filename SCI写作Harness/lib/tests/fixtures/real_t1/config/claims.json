@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "claim_id": "C1",
+      "claim_type": "method",
+      "statement": "A log-ratio objective aligned with the asymmetric competition score, together with risk-sensitive post-processing, raises the city-level monthly score on the observed competition evaluation.",
+      "closest_work": [],
+      "substantive_difference": "MVP 阶段未做文献定位（S2 未实施），本字段待补。",
+      "supporting_evidence": ["t1.city_monthly.delta"],
+      "allowed_carriers": ["table", "figure"],
+      "required_verification_scopes": ["source", "computation"],
+      "scope_and_limitations": ["只陈述已观察的竞赛评估样本；不涉及真实预测场景或未见数据的性能（那需要 generalization 记录）。"],
+      "note": "期望：证据键是已登记的 pending → gap（review 1 / submission 2），用例 2b。"
+    },
+    {
+      "claim_id": "C2",
+      "claim_type": "method",
+      "statement": "Rebuilding the reference baseline on a Spring-Festival-relative calendar corrects the phase error that a calendar-aligned year lag leaves in the city-level reference curve, which raises the platform total score on the observed competition evaluation.",
+      "closest_work": [],
+      "substantive_difference": "与按日历对齐的年滞后参考基线相比，差别在语义对齐（春节相对日），而不是换学习器。S2 文献定位待补。",
+      "supporting_evidence": ["t1.abl.T1-01.platform_delta"],
+      "allowed_carriers": ["table", "figure", "algorithm"],
+      "required_verification_scopes": ["source", "computation"],
+      "scope_and_limitations": ["只陈述已观察的竞赛平台评估；平台测试月也被用来选参（见 config/experiments.json 的 E_T1_04_w_sweep），不构成独立测试。"],
+      "note": "切片 2 §3A-A4：C2 改引独立证据键 t1.abl.T1-01.platform_delta（平台读数 +0.34，只有 source → pending → gap pending:t1.abl.T1-01.platform_delta）。"
+    },
+    {
+      "claim_id": "C_bad_q",
+      "claim_type": "empirical_finding",
+      "statement": "The industry-decomposed Spring Festival reference shape contributes a measurable gain on the platform.",
+      "closest_work": [],
+      "substantive_difference": "—",
+      "supporting_evidence": ["t1.abl.T1-02.platform_delta"],
+      "allowed_carriers": ["table"],
+      "required_verification_scopes": ["source", "computation"],
+      "scope_and_limitations": [],
+      "note": "期望：证据键是 quarantined → block quarantined_evidence（两目标都 2）。反例主张，测试按需裁剪。"
+    },
+    {
+      "claim_id": "C_bad_dangling",
+      "claim_type": "empirical_finding",
+      "statement": "A claim that points at an evidence key which does not exist in the ledger.",
+      "closest_work": [],
+      "substantive_difference": "—",
+      "supporting_evidence": ["t1.nope"],
+      "allowed_carriers": ["table"],
+      "required_verification_scopes": ["source", "computation"],
+      "scope_and_limitations": [],
+      "note": "期望：check_scoping 不查外键仍 0；S2.5 判 block dangling_evidence_key（完整性错误，两目标都 2），用例 2a。"
+    }
+  ]
+}

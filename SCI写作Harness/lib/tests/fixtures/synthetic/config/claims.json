@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "claim_id": "C_syn",
+      "claim_type": "method",
+      "statement": "SYNTHETIC ONLY. The proposed post-processing lowers MAPE on the synthetic evaluation set relative to the baseline predictor.",
+      "closest_work": [],
+      "substantive_difference": "合成夹具，无真实定位；本条只用于驱动数值正向分支的测试。",
+      "supporting_evidence": ["syn.mape.delta"],
+      "allowed_carriers": ["table", "figure"],
+      "required_verification_scopes": ["source", "computation"],
+      "scope_and_limitations": [
+        "陈述只覆盖已观察的合成评估样本（4 天），不涉及未见数据。"
+      ],
+      "note": "SYNTHETIC —— 不得混入任何真实项目的主张表。"
+    }
+  ]
+}

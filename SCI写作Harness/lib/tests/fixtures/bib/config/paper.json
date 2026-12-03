@@ -1,0 +1,9 @@
+{
+  "journal": "TII",
+  "article_type": "regular_paper",
+  "stage": "initial",
+  "title_candidates": ["BIB FIXTURE — not a real paper"],
+  "submission_mode": "single_blind",
+  "contact_email": "bib-fixture@example.org",
+  "note": "2E 文献夹具：3 条文献（真 DOI 期刊论文 / 无 DOI 会议论文 / 赛题说明 techreport）+ 缓存的 Crossref 响应，测试全程离线。"
+}

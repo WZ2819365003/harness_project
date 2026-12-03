@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "experiments": [
+    {
+      "experiment_id": "E_baseline",
+      "description": "基线方案：六项明细首次齐备的那次评测（总分 60.88），地市月度 18.724",
+      "forecast_origin": "2026-01-31",
+      "information_set": [
+        {"source": "地市历史负荷（训练区间 2023-01-01 至 2026-01-31）", "available_at": "2026-01-31", "note": "初赛技术报告_v2/02_方案概述.md 训练区间表"},
+        {"source": "服务侧气象预报（测试月 2026-02）", "available_at": "2026-01-31", "note": "只用预测起点前发布的预报"}
+      ],
+      "purpose": "evaluation",
+      "evaluation_pool_id": "platform_test_2026_02",
+      "independent_test": false,
+      "baseline_id": null,
+      "dataset_id": "csg_t1_city",
+      "split_id": "platform_2026_02",
+      "source": "evidence/data/six_items.csv 序 5（基线得分）"
+    },
+    {
+      "experiment_id": "E_final",
+      "description": "最终方案（总分 64.518），地市月度 19.116",
+      "forecast_origin": "2026-01-31",
+      "information_set": [
+        {"source": "地市历史负荷（训练区间 2023-01-01 至 2026-01-31）", "available_at": "2026-01-31", "note": null},
+        {"source": "服务侧气象预报（测试月 2026-02）", "available_at": "2026-01-31", "note": null}
+      ],
+      "purpose": "evaluation",
+      "evaluation_pool_id": "platform_test_2026_02",
+      "independent_test": false,
+      "baseline_id": "E_baseline",
+      "dataset_id": "csg_t1_city",
+      "split_id": "platform_2026_02",
+      "source": "evidence/data/six_items.csv 序 5（最终得分）"
+    },
+    {
+      "experiment_id": "E_T1_01",
+      "description": "T1-01 春节 baseline 相位修复（日历对齐滞后 → 纯春节对齐）后的平台提交；平台读数 总分 +0.34",
+      "forecast_origin": "2026-01-31",
+      "information_set": [
+        {"source": "地市历史负荷（训练区间 2023-01-01 至 2026-01-31）", "available_at": "2026-01-31", "note": null},
+        {"source": "春节日期表（公历历法，预先已知）", "available_at": "2026-01-31", "note": null}
+      ],
+      "purpose": "evaluation",
+      "evaluation_pool_id": "platform_test_2026_02",
+      "independent_test": false,
+      "baseline_id": "E_T1_01_pre",
+      "dataset_id": "csg_t1_city",
+      "split_id": "platform_2026_02",
+      "source": "evidence/data/feature_ablation_t1.csv id=T1-01（platform_item=总分，platform_delta_points=+0.34，2026-08-31）"
+    },
+    {
+      "experiment_id": "E_T1_01_pre",
+      "description": "T1-01 之前的平台提交（日历对齐滞后的春节 baseline）",
+      "forecast_origin": "2026-01-31",
+      "information_set": [
+        {"source": "地市历史负荷（训练区间 2023-01-01 至 2026-01-31）", "available_at": "2026-01-31", "note": null}
+      ],
+      "purpose": "evaluation",
+      "evaluation_pool_id": "platform_test_2026_02",
+      "independent_test": false,
+      "baseline_id": null,
+      "dataset_id": "csg_t1_city",
+      "split_id": "platform_2026_02",
+      "source": "evidence/data/feature_ablation_t1.csv id=T1-01 的对照（平台增量的基准提交）"
+    },
+    {
+      "experiment_id": "E_T1_04_w_sweep",
+      "description": "【selection 池】分行业形状混合权重 w 按平台读数扫描（1.0→0.85→0.70，二次拟合取峰）：平台测试月被用来选参",
+      "forecast_origin": "2026-01-31",
+      "information_set": [
+        {"source": "地市历史负荷（训练区间 2023-01-01 至 2026-01-31）", "available_at": "2026-01-31", "note": null}
+      ],
+      "purpose": "selection",
+      "evaluation_pool_id": "platform_test_2026_02",
+      "independent_test": false,
+      "baseline_id": null,
+      "dataset_id": "csg_t1_city",
+      "split_id": "platform_2026_02",
+      "source": "evidence/data/feature_ablation_t1.csv id=T1-04（按平台读数选 w）"
+    },
+    {
+      "experiment_id": "E_abl_T1_02",
+      "description": "T1-02 分行业春节对齐参考形状（平台 city_monthly +0.223；证据已隔离）",
+      "forecast_origin": "2026-01-31",
+      "information_set": [
+        {"source": "地市历史负荷（训练区间 2023-01-01 至 2026-01-31）", "available_at": "2026-01-31", "note": null}
+      ],
+      "purpose": "evaluation",
+      "evaluation_pool_id": "platform_test_2026_02",
+      "independent_test": false,
+      "baseline_id": null,
+      "dataset_id": "csg_t1_city",
+      "split_id": "platform_2026_02",
+      "source": "evidence/data/feature_ablation_t1.csv id=T1-02"
+    },
+    {
+      "experiment_id": "E_abl_T1_20",
+      "description": "T1-20 补回首年样本（仅离线折内读数，未上平台；证据已隔离）",
+      "forecast_origin": "2025-01-13",
+      "information_set": [
+        {"source": "地市历史负荷（折内训练段，起点之前）", "available_at": "2025-01-13", "note": "滚动起点与春节相对日匹配（初赛技术报告_v2/03_技术方案.md 表 2-2）"}
+      ],
+      "purpose": "selection",
+      "evaluation_pool_id": "offline_folds_t1_spring",
+      "independent_test": false,
+      "baseline_id": null,
+      "dataset_id": "csg_t1_city",
+      "split_id": "offline_spring_folds",
+      "source": "evidence/data/feature_ablation_t1.csv id=T1-20（offline_delta_points）"
+    }
+  ]
+}

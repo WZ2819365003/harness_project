@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "style_version": "fixture-2d",
+  "figures": [
+    {
+      "name": "fig_demo",
+      "kind": "line",
+      "spec_sha256": "20bc2b11dc98c2bc302b46bed3bd06e7a6368a5f69603732350001aa325e4ea1",
+      "data_files": [],
+      "script": {
+        "path": "figures/src/make_figures.py",
+        "sha256": "49a562d1b30c1bea0a0faf0402b4a2ccf74c0c3dc7f4d06594d95b49c757094d"
+      },
+      "style_version": "fixture-2d",
+      "font_family": "DejaVu Sans",
+      "base_font_pt": 8.0,
+      "outputs": [
+        {
+          "path": "figures/out/fig_demo.pdf",
+          "sha256": "c8484ea44375eecd365bc57f51721b9004a1bf1f607c93cf5559a64f2d7d9b8b",
+          "width_in": 3.5,
+          "height_in": 2.2,
+          "format": "pdf",
+          "dpi": null
+        }
+      ],
+      "series": [
+        {
+          "name": "Synthetic load",
+          "role": "proposed",
+          "color": "#0072B2",
+          "linestyle": "-",
+          "marker": null,
+          "hatch": null
+        }
+      ],
+      "overrides_applied": [],
+      "created_at": "2026-09-23T00:00:00",
+      "plot_data": [],
+      "artists": [],
+      "layers": {
+        "raster_allowed": false,
+        "raster_objects": 0,
+        "text_objects": 1
+      }
+    }
+  ]
+}

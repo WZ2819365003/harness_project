@@ -1,0 +1,10 @@
+{
+  "journal": "TII",
+  "article_type": "regular_paper",
+  "stage": "initial",
+  "title_candidates": [
+    "Score-Aligned Objectives and Risk-Sensitive Post-Processing for City-Level Short-Term Load Forecasting"
+  ],
+  "submission_mode": "single_blind",
+  "note": "验证项目「地市负荷预测」的真实素材小切片；MVP 只到 S5 的最小实验段。"
+}

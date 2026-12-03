@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "key": "t1.city_monthly.baseline",
+      "kind": "numeric",
+      "label": "地市 月度 · 基线得分",
+      "metric_id": "city_monthly_score",
+      "experiment_id": "E_baseline",
+      "better": "higher",
+      "value_kind": "value",
+      "unit": "分",
+      "precision": 3,
+      "allowed_views": ["decimal_3"],
+      "source": {
+        "path": "data/six_items.csv",
+        "selector": {"row": {"序": "5"}, "col": "基线得分"},
+        "read_options": {"comment_prefix": "#"}
+      },
+      "verification_records": [
+        {
+          "who": "fable",
+          "when": "2026-09-22",
+          "scope": "source",
+          "material_sha256": "6013c1c4c11ba6c76025dbb7631cf17131e1cbdbdcedae449c5e9452bb356a20",
+          "note": "平台返回值，非独立评估"
+        }
+      ]
+    },
+    {
+      "key": "t1.city_monthly.final",
+      "kind": "numeric",
+      "label": "地市 月度 · 最终得分",
+      "metric_id": "city_monthly_score",
+      "experiment_id": "E_final",
+      "better": "higher",
+      "value_kind": "value",
+      "unit": "分",
+      "precision": 3,
+      "allowed_views": ["decimal_3"],
+      "source": {
+        "path": "data/six_items.csv",
+        "selector": {"row": {"序": "5"}, "col": "最终得分"},
+        "read_options": {"comment_prefix": "#"}
+      },
+      "verification_records": [
+        {
+          "who": "fable",
+          "when": "2026-09-22",
+          "scope": "source",
+          "material_sha256": "6013c1c4c11ba6c76025dbb7631cf17131e1cbdbdcedae449c5e9452bb356a20",
+          "note": "平台返回值，非独立评估"
+        }
+      ]
+    },
+    {
+      "key": "t1.city_monthly.delta",
+      "kind": "numeric",
+      "label": "地市 月度 · 最终 − 基线（评分差，不是百分点）",
+      "metric_id": "city_monthly_score",
+      "experiment_id": "E_final",
+      "baseline_id": "E_baseline",
+      "better": "higher",
+      "value_kind": "value",
+      "unit": "分",
+      "precision": 3,
+      "allowed_views": ["decimal_3"],
+      "derived_from": ["t1.city_monthly.final", "t1.city_monthly.baseline"],
+      "expression": {"fn": "diff", "args": {"a": "key:t1.city_monthly.final", "b": "key:t1.city_monthly.baseline"}},
+      "note": "期望 0.392。上游两条只有 source 记录 → 本条按传播序继承 pending（算对了也不晋级）。"
+    },
+    {
+      "key": "t1.abl.T1-01.platform_delta",
+      "kind": "numeric",
+      "label": "消融 T1-01 · 春节 baseline 相位修复的平台总分增量",
+      "metric_id": "total_score",
+      "experiment_id": "E_T1_01",
+      "baseline_id": "E_T1_01_pre",
+      "better": "higher",
+      "value_kind": "value",
+      "unit": "分",
+      "precision": 2,
+      "allowed_views": ["decimal_2"],
+      "source": {
+        "path": "data/feature_ablation_t1.csv",
+        "selector": {"row": {"id": "T1-01"}, "col": "platform_delta_points"}
+      },
+      "verification_records": [
+        {
+          "who": "opus",
+          "when": "2026-09-23",
+          "scope": "source",
+          "material_sha256": "041f638e9e56d2c5a4e2c804506649e09c598f26f5e3487f09f6d8cc20376ee8",
+          "note": "切片 2 §3A-A4：C2 的独立证据键。平台返回值只算 source（原文字面值 '+0.34' 带正号，逐字符核对）；没有 computation 记录 → pending"
+        }
+      ],
+      "note": "C2（春节语义对齐基线）的独立证据：只有平台读数 → pending，submission 阻断，直到补齐计算层核验或独立评估。"
+    },
+    {
+      "key": "t1.abl.T1-02.platform_delta",
+      "kind": "numeric",
+      "status": "quarantined",
+      "quarantine_reason": "部分离线对照不可复现（CSV mechanism_note 09-13 复核：lgb/baseline 两列在当前折产物上复现不出）",
+      "label": "消融 T1-02 · 平台侧增量（隔离）",
+      "metric_id": "city_monthly_score",
+      "experiment_id": "E_abl_T1_02",
+      "better": "higher",
+      "value_kind": "value",
+      "unit": "分",
+      "precision": 3,
+      "allowed_views": ["decimal_3"],
+      "source": {
+        "path": "data/feature_ablation_t1.csv",
+        "selector": {"row": {"id": "T1-02"}, "col": "platform_delta_points"}
+      },
+      "verification_records": [
+        {
+          "who": "fable",
+          "when": "2026-09-22",
+          "scope": "source",
+          "material_sha256": "041f638e9e56d2c5a4e2c804506649e09c598f26f5e3487f09f6d8cc20376ee8",
+          "note": "原文字面值带正号（'+0.223'），来源层逐字符核对"
+        }
+      ]
+    },
+    {
+      "key": "t1.abl.T1-20.offline_delta",
+      "kind": "numeric",
+      "status": "quarantined",
+      "quarantine_reason": "离线读数口径不明（CSV mechanism_note：文档给的全月净增未标单位，按最好一档解读再 ×20 折算），未进多折、未上平台",
+      "label": "消融 T1-20 · 离线增量（隔离）",
+      "metric_id": "city_monthly_score",
+      "experiment_id": "E_abl_T1_20",
+      "better": "higher",
+      "value_kind": "value",
+      "unit": "分",
+      "precision": 3,
+      "allowed_views": ["decimal_3"],
+      "source": {
+        "path": "data/feature_ablation_t1.csv",
+        "selector": {"row": {"id": "T1-20"}, "col": "offline_delta_points"}
+      },
+      "verification_records": [
+        {
+          "who": "fable",
+          "when": "2026-09-22",
+          "scope": "source",
+          "material_sha256": "041f638e9e56d2c5a4e2c804506649e09c598f26f5e3487f09f6d8cc20376ee8"
+        }
+      ]
+    }
+  ]
+}

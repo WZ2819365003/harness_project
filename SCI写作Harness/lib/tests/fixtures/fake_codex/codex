@@ -1,0 +1,393 @@
+#!/bin/sh
+# 假 Codex（切片 2 §3B / §6B-10 / §7B-4；2A 骨架，2B 补齐全部模式）。
+#
+# 用法：CODEX_BIN=<本文件> FAKE_CODEX_MODE=<模式> <调用器>
+#   调用器按设计稿 §2.1 起：codex exec --skip-git-repo-check -s … -C … -m … -c … --json
+#                            --output-schema <schema> -o <结果.json> [-i 图 …] -- "<PROMPT>"
+#   对话续接：            codex exec resume --skip-git-repo-check … -o <结果.json> -- <SESSION_ID> "<PROMPT>"
+#
+# 输出形状与真 Codex 0.155.1 一致：stdout 是 `--json` 的 JSONL 事件流
+# （thread.started → turn.started → item.completed → turn.completed{usage}），`-o` 写最后一条消息
+# （这里就是 review_result JSON）。
+#
+# 模式（FAKE_CODEX_MODE）：
+#   pass           写合法 review_result（各项 pass），事件流完整，退 0
+#   needs_fix      同上但各项 needs_fix（带 文件:行 的 issue），退 0
+#   garbage        -o 写一段非 JSON，事件流完整，退 0                      → schema_invalid
+#   timeout        打 thread.started 后睡 FAKE_CODEX_SLEEP 秒（缺省 8 s，调用方 timeout 要比它短）→ timeout
+#   rc2            打 thread.started，stderr 报错，退 2，不写结果           → rc_nonzero
+#   no_output      事件流完整、退 0，但不写 -o                             → no_output
+#   negative_rc    打 thread.started 后 kill -TERM 自己（退出码 -15）       → rc_nonzero
+#   stale_output   写合法结果但把 mtime 改回 2000 年（旧结果冒充新结果）   → no_output
+#   child_process  起一个同进程组的孙进程（sleep）后照 pass 输出退 0        → ok，调用器须清掉孙进程
+#   bad_events     写合法结果，但事件流在半行处截断、没有终态事件，退 0     → event_stream_truncated
+#   missing_image  -i 文件不存在就报错退 1（调用器应在起进程前先拦 → image_missing），否则照 pass
+#   lock_busy      stderr 打「already has an active writer」退 1           → lock_busy
+#   quota          事件流 error + stderr「ERROR: Your workspace is out of credits」退 1 → auth_or_quota
+#   turn_failed    事件流以 turn.failed 结束，退 1                         → rc_nonzero
+#   其他           退 64 并在 stderr 说明
+#
+# 可选环境变量：
+#   FAKE_CODEX_ITEMS          返回的 item_id，逗号分隔。**设了就用它**（可故意缺项/重项做反例）；
+#                             未设 → 从 PROMPT 里的 `item_ids: J1,J8` 行取；再没有 → J1
+#   FAKE_CODEX_EVIDENCE       evidence_seen，逗号分隔。设了就用它（可为空）；未设 → 取 PROMPT 里
+#                             反引号包着、含 `packets/` 的全部路径
+#   FAKE_CODEX_ITEM_VERDICTS  逐项结论，如 `J8=needs_fix,J3=insufficient_evidence:insufficient_research_evidence`；
+#                             未列出的项按模式缺省（pass/child_process/… → pass，needs_fix → needs_fix）
+#   FAKE_CODEX_TOP_VERDICT    强行指定顶层 verdict（做「顶层 pass 但 item needs_fix」反例）
+#   FAKE_CODEX_PASS_WITH_ISSUES=1  pass 项也带一条 issue（做「pass + issues → needs_fix」反例）
+#   FAKE_CODEX_ISSUE_FILE / _LINE / _MSG   needs_fix 的定位（缺省 config/method_facts.json : 1）
+#   FAKE_CODEX_FIG_SEVERITY   `fig:` 项问题条目的 severity（W9-2：图复核问题必须分级；缺省 block）；J 项的条目不带 severity
+#   FAKE_CODEX_SESSION        session id（缺省 fake-session-<pid>；resume 时缺省为被续的 id）
+#   FAKE_CODEX_ARGV_LOG       把收到的参数逐行写进这个文件（核对命令形状）
+#   FAKE_CODEX_STDIN_LOG      把 stdin 读到 EOF 写进这个文件（stdin 没关就会挂住 → 被超时抓到）
+#   FAKE_CODEX_COUNTER        计数文件：每次被调用 +1
+#   FAKE_CODEX_SWITCH_AT / FAKE_CODEX_MODE_AFTER   第 N 次起（含）改用另一模式（做「失败两次后成功」）
+#   FAKE_CODEX_SLEEP          timeout / child_process 里 sleep 的秒数（缺省 8：调用器没清掉的孤儿也活不久）
+#   FAKE_CODEX_IGNORE_TERM=1  timeout / child_process 忽略 SIGTERM（逼调用器升级到 SIGKILL）
+#   FAKE_CODEX_CHILD_PID_FILE timeout / child_process 把 sleep 进程的 pid 写进这个文件（核对无残留）
+#
+# 画图调用（W9-3）：PROMPT 里有任务书「自检」节的模板行 `SELFCHECK <图名> | viewed=yes | findings=<n>` → 本批目标图
+# = 这些图名；pass 模式不写 review_result，而是像真 Codex 那样写自由文本最终消息，每张目标图一行
+# `SELFCHECK <图名> | viewed=yes | findings=<n> | allowed=<m> | …`（n / m 取画图命令 stdout 里该图最后一行
+# `LINT-SUMMARY`，没有画图命令则记 0）。没有模板行的调用（复核、对话）照旧。
+#   FAKE_CODEX_DRAW_CMD          在 `-C` 工作区里 `sh -c` 执行（模拟 Codex 写脚本、跑脚本出图）；环境带
+#                                FAKE_CODEX_TARGETS=<本批目标，逗号分隔>；退出码非 0 → 本次退 3（调用失败）
+#   FAKE_CODEX_DRAW_FAIL_TARGET  本批目标里有这张图 → 不画、退 2（调用失败，调用器照常重试）
+#   FAKE_CODEX_SELFCHECK_OMIT    逗号分隔：这些图不写 SELFCHECK 行（做「缺自检行」反例）
+#   FAKE_CODEX_SELFCHECK_VIEWED  viewed= 的值（缺省 yes；做「没看图」反例）
+#
+# 图像模型模式的画图调用（W11）：PROMPT 里有模板行 `SELFCHECK <图名> | viewed=yes | text_verbatim=<yes/no> | edges=… | values=…`
+# → 本批目标 = 这些图名（FAKE_CODEX_DRAW_CMD 同样执行，模拟 Codex 用 image_gen 出图并存成 out/<图名>.png）；每张目标图写一行
+# `SELFCHECK <图名> | viewed=yes | text_verbatim=yes | edges=N/N | values=ok`（示意图 values=n/a、数据图 edges=n/a，照模板）。
+#   FAKE_CODEX_IMAGE_TEXT        text_verbatim= 的值（缺省 yes）
+#   FAKE_CODEX_IMAGE_VALUES      模板是 values=<ok/bad> 的图（数据图）values= 的值（缺省 ok）
+#   FAKE_CODEX_IMAGE_EDGES       模板是 edges=<n>/N 的图（示意图）edges= 的值（缺省 N/N）
+#   FAKE_CODEX_IMAGE_FAIL        （W11-b）逗号分隔：这些图自报不符——text_verbatim=no，数据图 values=bad，示意图 edges=(N-1)/N
+#   FAKE_CODEX_IMAGE_NOTE        （W11-b）FAKE_CODEX_IMAGE_FAIL 那些图自检行末尾的说明（缺省同其他图「看了 out/<图名>.png（fake）」）
+#   FAKE_CODEX_SELFCHECK_OMIT / FAKE_CODEX_SELFCHECK_VIEWED 同上
+set -u
+
+MODE="${FAKE_CODEX_MODE:-pass}"
+
+if [ -n "${FAKE_CODEX_COUNTER:-}" ]; then
+  n=$(cat "$FAKE_CODEX_COUNTER" 2>/dev/null || echo 0)
+  n=$((n + 1))
+  printf '%s\n' "$n" > "$FAKE_CODEX_COUNTER"
+  if [ -n "${FAKE_CODEX_SWITCH_AT:-}" ] && [ "$n" -ge "$FAKE_CODEX_SWITCH_AT" ]; then
+    MODE="${FAKE_CODEX_MODE_AFTER:-pass}"
+  fi
+fi
+
+if [ -n "${FAKE_CODEX_ARGV_LOG:-}" ]; then
+  : > "$FAKE_CODEX_ARGV_LOG"
+  for a in "$@"; do printf '%s\n' "$a" >> "$FAKE_CODEX_ARGV_LOG"; done
+fi
+
+if [ -n "${FAKE_CODEX_STDIN_LOG:-}" ]; then
+  cat > "$FAKE_CODEX_STDIN_LOG"
+fi
+
+# —— 参数解析：只取调用器需要的 -o / -i / resume，其余原样忽略 ——
+OUT=""
+RESUME=0
+IMAGES=""
+WORKDIR=""
+if [ "${1:-}" = "exec" ]; then shift; fi
+if [ "${1:-}" = "resume" ]; then RESUME=1; shift; fi
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o|--output-last-message) shift; OUT="${1:-}";;
+    -i|--image) shift; IMAGES="${IMAGES}${1:-}
+";;
+    -C|--cd) shift; WORKDIR="${1:-}";;
+    -s|--sandbox|-m|--model|-c|--config|--output-schema) shift;;
+    --) shift; break;;
+  esac
+  [ $# -gt 0 ] && shift
+done
+RESUMED_ID=""
+if [ "$RESUME" -eq 1 ]; then RESUMED_ID="${1:-}"; [ $# -gt 0 ] && shift; fi
+PROMPT="${1:-}"
+
+if [ -n "${FAKE_CODEX_SESSION:-}" ]; then
+  SESSION="$FAKE_CODEX_SESSION"
+elif [ -n "$RESUMED_ID" ]; then
+  SESSION="$RESUMED_ID"
+else
+  SESSION="fake-session-$$"
+fi
+
+events_ok() {
+  printf '{"type":"thread.started","thread_id":"%s"}\n' "$SESSION"
+  printf '{"type":"turn.started"}\n'
+  printf '{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"fake codex (%s)"}}\n' "$MODE"
+  printf '{"type":"turn.completed","usage":{"input_tokens":120,"cached_input_tokens":0,"output_tokens":30}}\n'
+}
+
+json_list() {
+  # 逗号分隔 → JSON 字符串数组（不处理引号转义：夹具值由测试自己控制）
+  printf '['
+  first=1
+  old_ifs="$IFS"; IFS=','
+  for v in $1; do
+    [ -z "$v" ] && continue
+    if [ $first -eq 0 ]; then printf ','; fi
+    printf '"%s"' "$v"; first=0
+  done
+  IFS="$old_ifs"
+  printf ']'
+}
+
+# —— 请求项与证据 ——
+if [ "${FAKE_CODEX_ITEMS+x}" = "x" ]; then
+  ITEMS="$FAKE_CODEX_ITEMS"
+else
+  ITEMS=$(printf '%s\n' "$PROMPT" | sed -n 's/^item_ids:[[:space:]]*//p' | head -n 1 | tr -d ' ')
+  [ -z "$ITEMS" ] && ITEMS="J1"
+fi
+if [ "${FAKE_CODEX_EVIDENCE+x}" = "x" ]; then
+  EVIDENCE="$FAKE_CODEX_EVIDENCE"
+else
+  EVIDENCE=$(printf '%s\n' "$PROMPT" | LC_ALL=C grep -o '`[^`]*packets/[^`]*`' | tr -d '`' | LC_ALL=C sort -u | paste -sd, -)
+fi
+
+ISSUE_FILE="${FAKE_CODEX_ISSUE_FILE:-config/method_facts.json}"
+ISSUE_LINE="${FAKE_CODEX_ISSUE_LINE:-1}"
+ISSUE_MSG="${FAKE_CODEX_ISSUE_MSG:-fake codex 埋点：结论与证据不符}"
+
+default_verdict() {
+  case "$MODE" in
+    needs_fix) printf 'needs_fix';;
+    *) printf 'pass';;
+  esac
+}
+
+item_verdict() {
+  # $1 = item_id → 输出该项结论（needs_fix / pass / insufficient_evidence:<reason>）
+  spec="${FAKE_CODEX_ITEM_VERDICTS:-}"
+  found=""
+  old_ifs="$IFS"; IFS=','
+  for pair in $spec; do
+    k="${pair%%=*}"
+    if [ "$k" = "$1" ]; then found="${pair#*=}"; fi
+  done
+  IFS="$old_ifs"
+  if [ -n "$found" ]; then printf '%s' "$found"; else default_verdict; fi
+}
+
+build_result() {
+  ITEMS_JSON=""
+  worst=0   # 0 pass / 1 insufficient_research_evidence / 2 missing_inputs / 3 needs_fix
+  while IFS= read -r it; do
+    [ -z "$it" ] && continue
+    v=$(item_verdict "$it")
+    case "$it" in
+      fig:*) SEV=$(printf ',"severity":"%s"' "${FAKE_CODEX_FIG_SEVERITY:-block}");;
+      *) SEV="";;
+    esac
+    case "$v" in
+      needs_fix)
+        entry=$(printf '{"item_id":"%s","verdict":"needs_fix","issues":[{"file":"%s","line":%s,"kind":"fake_needs_fix","message":"%s（%s）"%s}]}' \
+          "$it" "$ISSUE_FILE" "$ISSUE_LINE" "$ISSUE_MSG" "$it" "$SEV")
+        worst=3
+        ;;
+      insufficient_evidence:*)
+        r="${v#insufficient_evidence:}"
+        entry=$(printf '{"item_id":"%s","verdict":"insufficient_evidence","issues":[],"reason":"%s"}' "$it" "$r")
+        if [ "$r" = "missing_inputs" ]; then
+          [ $worst -lt 2 ] && worst=2
+        else
+          [ $worst -lt 1 ] && worst=1
+        fi
+        ;;
+      *)
+        if [ "${FAKE_CODEX_PASS_WITH_ISSUES:-0}" = "1" ]; then
+          entry=$(printf '{"item_id":"%s","verdict":"pass","issues":[{"file":"%s","line":%s,"kind":"fake_minor","message":"pass 但带问题（%s）"%s}]}' \
+            "$it" "$ISSUE_FILE" "$ISSUE_LINE" "$it" "$SEV")
+        else
+          entry=$(printf '{"item_id":"%s","verdict":"pass","issues":[]}' "$it")
+        fi
+        ;;
+    esac
+    ITEMS_JSON="${ITEMS_JSON:+$ITEMS_JSON,}$entry"
+  done <<EOF
+$(printf '%s' "$ITEMS" | tr ',' '\n')
+EOF
+  case $worst in
+    3) TOPV="needs_fix"; TOPR="null";;
+    2) TOPV="insufficient_evidence"; TOPR='"missing_inputs"';;
+    1) TOPV="insufficient_evidence"; TOPR='"insufficient_research_evidence"';;
+    *) TOPV="pass"; TOPR="null";;
+  esac
+  if [ -n "${FAKE_CODEX_TOP_VERDICT:-}" ]; then
+    TOPV="$FAKE_CODEX_TOP_VERDICT"
+    if [ "$TOPV" = "insufficient_evidence" ]; then TOPR='"missing_inputs"'; else TOPR="null"; fi
+  fi
+}
+
+write_result() {
+  if [ -z "$OUT" ]; then echo "fake codex: 没有 -o <结果文件>" >&2; exit 2; fi
+  build_result
+  printf '{"verdict":"%s","reason":%s,"recommended_action":null,"items":[%s],"issues":[],"evidence_seen":%s}\n' \
+    "$TOPV" "$TOPR" "$ITEMS_JSON" "$(json_list "$EVIDENCE")" > "$OUT"
+}
+
+# —— 画图调用（W9-3）：任务书「自检」节的模板行给出本批目标 ——
+DRAW_TARGETS=$(printf '%s\n' "$PROMPT" | sed -n 's/^[[:space:]]*SELFCHECK \([A-Za-z0-9_.-][A-Za-z0-9_.-]*\) | viewed=yes | findings=<n>.*$/\1/p' | paste -sd, -)
+IMAGE_DRAW=0
+if [ -z "$DRAW_TARGETS" ]; then
+  DRAW_TARGETS=$(printf '%s\n' "$PROMPT" | sed -n 's/^[[:space:]]*SELFCHECK \([A-Za-z0-9_.-][A-Za-z0-9_.-]*\) | viewed=yes | text_verbatim=<yes\/no> | .*$/\1/p' | paste -sd, -)
+  [ -n "$DRAW_TARGETS" ] && IMAGE_DRAW=1
+fi
+
+draw_reply() {
+  if [ -z "$OUT" ]; then echo "fake codex: 没有 -o <结果文件>" >&2; exit 2; fi
+  if [ -n "${FAKE_CODEX_DRAW_FAIL_TARGET:-}" ]; then
+    case ",$DRAW_TARGETS," in
+      *",$FAKE_CODEX_DRAW_FAIL_TARGET,"*)
+        printf '{"type":"thread.started","thread_id":"%s"}\n' "$SESSION"
+        echo "fake codex: simulated draw failure (target $FAKE_CODEX_DRAW_FAIL_TARGET)" >&2
+        exit 2
+        ;;
+    esac
+  fi
+  LOG="${TMPDIR:-/tmp}/fake_codex_draw_stdout.$$.txt"
+  : > "$LOG"
+  if [ -n "${FAKE_CODEX_DRAW_CMD:-}" ]; then
+    if ! ( cd "${WORKDIR:-.}" && FAKE_CODEX_TARGETS="$DRAW_TARGETS" sh -c "$FAKE_CODEX_DRAW_CMD" ) > "$LOG" 2>&1; then
+      echo "fake codex: FAKE_CODEX_DRAW_CMD failed:" >&2
+      tail -n 20 "$LOG" >&2
+      exit 3
+    fi
+  fi
+  {
+    printf 'fake codex 画图回复（本批目标：%s）\n\n' "$DRAW_TARGETS"
+    old_ifs="$IFS"; IFS=','
+    for t in $DRAW_TARGETS; do
+      case ",${FAKE_CODEX_SELFCHECK_OMIT:-}," in *",$t,"*) continue;; esac
+      if [ "$IMAGE_DRAW" -eq 1 ]; then
+        tpl=$(printf '%s\n' "$PROMPT" | grep -F -m 1 "SELFCHECK $t | viewed=yes | text_verbatim=<yes/no> |")
+        N=$(printf '%s\n' "$tpl" | sed -n 's/.*| edges=<n>\/\([0-9][0-9]*\) |.*/\1/p')
+        if [ -n "$N" ]; then E="${FAKE_CODEX_IMAGE_EDGES:-$N/$N}"; else E="n/a"; fi
+        case "$tpl" in *"values=<ok/bad>"*) V="${FAKE_CODEX_IMAGE_VALUES:-ok}";; *) V="n/a";; esac
+        TV="${FAKE_CODEX_IMAGE_TEXT:-yes}"
+        NOTE="看了 out/$t.png（fake）"
+        case ",${FAKE_CODEX_IMAGE_FAIL:-}," in
+          *",$t,"*)
+            TV="no"
+            if [ -n "$N" ]; then E="$((N - 1))/$N"; fi
+            [ "$V" = "n/a" ] || V="bad"
+            NOTE="${FAKE_CODEX_IMAGE_NOTE:-$NOTE}"
+            ;;
+        esac
+        printf 'SELFCHECK %s | viewed=%s | text_verbatim=%s | edges=%s | values=%s | %s\n' \
+          "$t" "${FAKE_CODEX_SELFCHECK_VIEWED:-yes}" "$TV" "$E" "$V" "$NOTE"
+        continue
+      fi
+      n=$(sed -n "s/^LINT-SUMMARY $t | findings=\([0-9][0-9]*\) | allowed=\([0-9][0-9]*\).*$/\1/p" "$LOG" | tail -n 1)
+      a=$(sed -n "s/^LINT-SUMMARY $t | findings=\([0-9][0-9]*\) | allowed=\([0-9][0-9]*\).*$/\2/p" "$LOG" | tail -n 1)
+      printf 'SELFCHECK %s | viewed=%s | findings=%s | allowed=%s | 看了 out/%s.png（fake）\n' \
+        "$t" "${FAKE_CODEX_SELFCHECK_VIEWED:-yes}" "${n:-0}" "${a:-0}" "$t"
+    done
+    IFS="$old_ifs"
+  } > "$OUT"
+}
+
+spawn_sleeper() {
+  if [ "${FAKE_CODEX_IGNORE_TERM:-0}" = "1" ]; then trap '' TERM; fi
+  sleep "${FAKE_CODEX_SLEEP:-8}" &
+  SLEEPER=$!
+  if [ -n "${FAKE_CODEX_CHILD_PID_FILE:-}" ]; then printf '%s\n' "$SLEEPER" > "$FAKE_CODEX_CHILD_PID_FILE"; fi
+}
+
+case "$MODE" in
+  pass|needs_fix)
+    if [ -n "$DRAW_TARGETS" ]; then draw_reply; else write_result; fi
+    events_ok
+    exit 0
+    ;;
+  garbage)
+    if [ -z "$OUT" ]; then echo "fake codex: 没有 -o <结果文件>" >&2; exit 2; fi
+    printf 'this is not json {{{ verdict: pass\n' > "$OUT"
+    events_ok
+    exit 0
+    ;;
+  timeout)
+    printf '{"type":"thread.started","thread_id":"%s"}\n' "$SESSION"
+    printf '{"type":"turn.started"}\n'
+    spawn_sleeper
+    wait "$SLEEPER"
+    # 忽略 TERM 时 wait 会被信号打断后继续等；醒来也不写结果
+    while kill -0 "$SLEEPER" 2>/dev/null; do wait "$SLEEPER"; done
+    exit 0
+    ;;
+  rc2)
+    printf '{"type":"thread.started","thread_id":"%s"}\n' "$SESSION"
+    echo "fake codex: simulated failure (FAKE_CODEX_MODE=rc2)" >&2
+    exit 2
+    ;;
+  no_output)
+    events_ok
+    exit 0
+    ;;
+  negative_rc)
+    printf '{"type":"thread.started","thread_id":"%s"}\n' "$SESSION"
+    kill -TERM $$
+    sleep 5
+    exit 0
+    ;;
+  stale_output)
+    write_result
+    touch -t 200001010000 "$OUT"
+    events_ok
+    exit 0
+    ;;
+  child_process)
+    spawn_sleeper
+    write_result
+    events_ok
+    exit 0
+    ;;
+  bad_events)
+    write_result
+    printf '{"type":"thread.started","thread_id":"%s"}\n' "$SESSION"
+    printf '{"type":"turn.started"}\n'
+    printf '{"type":"item.completed","item":{"id":"item_0","type":"agent_mess'
+    exit 0
+    ;;
+  missing_image)
+    while IFS= read -r img; do
+      [ -z "$img" ] && continue
+      if [ ! -f "$img" ]; then
+        echo "Error: failed to read image $img: No such file or directory (os error 2)" >&2
+        exit 1
+      fi
+    done <<EOF
+$IMAGES
+EOF
+    write_result
+    events_ok
+    exit 0
+    ;;
+  lock_busy)
+    echo "Error: thread $SESSION already has an active writer" >&2
+    exit 1
+    ;;
+  quota)
+    printf '{"type":"thread.started","thread_id":"%s"}\n' "$SESSION"
+    printf '{"type":"error","message":"Your workspace is out of credits"}\n'
+    echo "ERROR: Your workspace is out of credits" >&2
+    exit 1
+    ;;
+  turn_failed)
+    printf '{"type":"thread.started","thread_id":"%s"}\n' "$SESSION"
+    printf '{"type":"turn.started"}\n'
+    printf '{"type":"turn.failed","error":{"message":"stream disconnected before completion"}}\n'
+    exit 1
+    ;;
+  *)
+    echo "fake codex: 未知 FAKE_CODEX_MODE=${MODE}（2B 已实现的模式见本脚本头注释）" >&2
+    exit 64
+    ;;
+esac
