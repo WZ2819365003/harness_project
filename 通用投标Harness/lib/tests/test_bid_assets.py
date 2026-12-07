@@ -1,33 +1,20 @@
-from __future__ import annotations
-
-import unittest
+"""Public starter data must support all four routes and the documented demo."""
+import json
 from pathlib import Path
 
+import pytest
+
+from project_route import ROUTE_PROFILES, verify_profile_assets
 
 ROOT = Path(__file__).resolve().parents[2]
-ASSET_ROOT = ROOT / "assets" / "标书素材"
-SCREENSHOT_ROOT = ASSET_ROOT / "截图素材"
 
 
-class BidAssetsTests(unittest.TestCase):
-    def test_screenshot_assets_split_common_and_brand_specific_sets(self):
-        common = [p for p in SCREENSHOT_ROOT.glob("*.png") if p.is_file()]
-        hssj = list((SCREENSHOT_ROOT / "某公司盛景").glob("*.png"))
-        htsd = list((SCREENSHOT_ROOT / "恒泰实达").glob("*.png"))
-
-        self.assertEqual(len(common), 33)
-        self.assertEqual(len(hssj), 49)  # 18 品牌差异 + 31 某公司盛景独有（2026-10-21）
-        self.assertEqual(len(htsd), 18)
-        self.assertFalse((ASSET_ROOT / "截图素材（恒泰实达）").exists())
-
-    def test_screenshot_index_documents_brand_directory_usage(self):
-        text = (ASSET_ROOT / "精华索引.md").read_text(encoding="utf-8")
-
-        self.assertIn("截图素材/某公司盛景", text)
-        self.assertIn("截图素材/恒泰实达", text)
-        self.assertIn("公共截图", text)
-        self.assertIn("品牌差异截图", text)
+@pytest.mark.parametrize("route", ROUTE_PROFILES)
+def test_no_reference_route_has_its_required_public_assets(route):
+    assert verify_profile_assets({"方案路由": route, "范式": "B"}) == []
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_prompt_snapshot_references_packaged_files():
+    manifest = json.loads((ROOT / "prompts/manifest.json").read_text())
+    for entry in manifest["files"]:
+        assert (ROOT / entry["path"]).is_file(), entry["path"]

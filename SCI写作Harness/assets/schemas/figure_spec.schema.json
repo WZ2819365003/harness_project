@@ -1,0 +1,470 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/figure_spec.schema.json",
+  "title": "图规格真源 figures/figure_spec.json（设计稿 §七）",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/figure"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "figures"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "figure": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^fig_[a-z0-9_]+$"
+        },
+        "kind": {
+          "enum": [
+            "line",
+            "bar",
+            "heatmap",
+            "scatter",
+            "multi-panel",
+            "schematic",
+            "photo",
+            "spectrogram"
+          ]
+        },
+        "question": {
+          "type": "string",
+          "minLength": 10
+        },
+        "allowed_conclusion": {
+          "type": "string",
+          "minLength": 10
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^data/"
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unit": {
+                "type": "string"
+              },
+              "evidence_keys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "file",
+              "columns"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "baseline_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "split_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "information_set": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "transform": {
+          "type": "object",
+          "properties": {
+            "filter": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "aggregate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sort": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "normalize": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "error_bars": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "SD",
+                "SE",
+                "CI95",
+                "none"
+              ]
+            },
+            "unit_of_replication": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "width": {
+          "enum": [
+            "single",
+            "double"
+          ]
+        },
+        "scale_range": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "proposed",
+                  "baseline",
+                  "variant1",
+                  "variant2",
+                  "contrast",
+                  "highlight",
+                  "neutral"
+                ]
+              },
+              "column": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "role",
+              "column"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "emphasis": {
+          "type": "string"
+        },
+        "panels": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "style_overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {},
+              "reason": {
+                "type": "string",
+                "minLength": 5
+              }
+            },
+            "required": [
+              "key",
+              "value",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "layout_allow": {
+          "type": "array",
+          "description": "版式 lint 允许清单（W9-1，契约 §九 / §十六）：同 rule、text_contains 是该 finding 任一相关文字的子串 → 放行（manifest layout.allowed 记理由）。只给确有理由的个例（如标签刻意写在参考线上）；理由去空白后 < 5 字 → S3 figure_spec_invalid、S4 layout_allow_without_reason",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "enum": [
+                  "text_outside_canvas",
+                  "text_overlap",
+                  "legend_over_data",
+                  "text_over_line",
+                  "ticklabel_overlap"
+                ]
+              },
+              "text_contains": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 5
+              }
+            },
+            "required": [
+              "rule",
+              "text_contains",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "schematic": {
+          "$ref": "#/$defs/schematic"
+        },
+        "caption_draft": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "question",
+        "allowed_conclusion",
+        "width",
+        "series",
+        "emphasis",
+        "style_overrides",
+        "caption_draft"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "line",
+                  "bar",
+                  "heatmap",
+                  "scatter",
+                  "multi-panel",
+                  "spectrogram"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "data",
+              "transform",
+              "error_bars"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "schematic"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "schematic"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "multi-panel"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "panels"
+            ]
+          }
+        }
+      ]
+    },
+    "schematic": {
+      "description": "示意图结构（W7，契约 1.1 §二 / C-11）：面板、节点、边、图元。文字字段（panels[].title、nodes[].text、edges[].label、glyphs[] 里除 id/kind/role/roles/edge_role/shape/weight 外的字符串）逐字画进图；数字写 {MF:<fact_id>}（config/method_facts.json）或 {EV:<键>[@视图]}（台账允许视图）占位，由 draw_figures 替换进工作区规格。",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "^[a-z]$",
+                "description": "面板字母（图上画成 (a)）"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "proposed",
+                  "baseline",
+                  "variant1",
+                  "variant2",
+                  "contrast",
+                  "highlight",
+                  "neutral"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "role"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "glyphs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+$"
+              },
+              "kind": {
+                "enum": [
+                  "matrix",
+                  "sparkline",
+                  "timeline",
+                  "checklist",
+                  "table",
+                  "dimension",
+                  "sum"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ]
+          }
+        }
+      },
+      "required": [
+        "nodes"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/lib/scripts/hook_flow_guard.py\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/lib/scripts/hook_skill_match.py\""
+          },
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/lib/scripts/hook_reference_ready.py\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/lib/scripts/verify_bid.py\""
+          },
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/lib/scripts/hook_flow_guard.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/lib/scripts/hook_draft_scope.py\""
+          },
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/lib/scripts/hook_flow_guard.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/lib/scripts/hook_font_check.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

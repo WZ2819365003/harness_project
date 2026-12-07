@@ -65,10 +65,21 @@ DROP_SKIP = {"放这里_README.md", ".DS_Store", ".gitkeep"}
 def create_project(name: str, src: str | None) -> str:
     """新建带时间戳的项目目录并设为活动项目，返回相对路径。
     src 未指定时默认从 harness 根的 投放区 `输入/` 迁移原始材料。"""
-    ts = datetime.now().strftime("%Y%m%d-%H%M")
+    if src and not Path(src).expanduser().is_dir():
+        raise ValueError(f"--from 需要可读的材料目录：{src}")
+    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
     safe = re.sub(r"[^\w一-鿿-]", "_", name).strip("_") or "项目"
     rel = f"projects/{ts}_{safe}"
     proj = HARNESS_ROOT / rel
+    idx = 1
+    while True:
+        try:
+            proj.mkdir(parents=True)
+            break
+        except FileExistsError:
+            idx += 1
+            rel = f"projects/{ts}_{safe}_{idx}"
+            proj = HARNESS_ROOT / rel
     for d in ("输入", "inputs", "config", "草稿", "输出", "备份"):
         (proj / d).mkdir(parents=True, exist_ok=True)
     (HARNESS_ROOT / ".current_project").write_text(rel, encoding="utf-8")
@@ -120,8 +131,13 @@ def main():
     print("通用投标 Harness · 开工")
     print("=" * 60)
 
+    if args.frm and not args.new:
+        ap.error("--from 须与 --new 一起使用")
     if args.new:
-        rel = create_project(args.new, args.frm)
+        try:
+            rel = create_project(args.new, args.frm)
+        except ValueError as exc:
+            ap.error(str(exc))
         print(f"  活动项目目录: {rel}/（输入/inputs/config/草稿/输出/备份）")
     else:
         print(f"  活动项目: {data_root().name}")
@@ -190,10 +206,10 @@ def main():
     print("=" * 60)
     print(f"  活动项目: {data_root().name}（勿直接读 输入/，读 inputs/ 与 config/）")
     print(f"  模板: {template_primary or 'inputs/标书模板/ 下主文件'}")
-    print("  角色: roles/0 规划者 → 1 理解者 → 2 写作者 → 3 审查者 → 4 组装者")
+    print("  下一步: 核对归档，提取需求与约束，确认项目配置后执行 harness_run.py run s0")
     print("  纪律: 先出大纲并人工确认 → 重点章先写一节样板锁风格 → 每章过审查者自检再呈用户")
     print("  装配: 整本填充→assemble_into_framework.py；分章→generate_docx.js")
-    print("  文档: workflow/流水线总览.md · workflow/输入预处理SOP.md")
+    print("  文档: skills/投标总纲/SKILL.md · skills/标书理解/references/输入预处理SOP.md")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1205 @@
+{
+  "说明": "通用校验程序登记表。进release控制正式出件路径。",
+  "检查项": [
+    {
+      "程序": "check_granularity",
+      "检查项ID": "GR-001",
+      "命中键": "常规档薄小节",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_granularity",
+      "检查项ID": "GR-002",
+      "命中键": "重点档薄小节",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_granularity",
+      "检查项ID": "GR-003",
+      "命中键": "从简档超维上限",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_granularity",
+      "检查项ID": "GR-E01",
+      "命中键": "分量表解析失败",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_granularity",
+      "检查项ID": "GR-E02",
+      "命中键": "跨档重复",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial",
+      "检查项ID": "CL-001",
+      "命中键": "阻断级词条",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial",
+      "检查项ID": "CL-002",
+      "命中键": "提示级词条",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial",
+      "检查项ID": "CL-003",
+      "命中键": "粗体密度",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial",
+      "检查项ID": "CL-004",
+      "命中键": "自指密度",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial",
+      "检查项ID": "CL-005",
+      "命中键": "破折号密度",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial_docx",
+      "检查项ID": "CD-001",
+      "命中键": "阻断级词条",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial_docx",
+      "检查项ID": "CD-002",
+      "命中键": "提示级词条",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_numbering",
+      "检查项ID": "NB-001",
+      "命中键": "编号后缺空格",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_numbering",
+      "检查项ID": "NB-002",
+      "命中键": "编号空洞",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_numbering",
+      "检查项ID": "NB-003",
+      "命中键": "图表编号空洞",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_layout",
+      "检查项ID": "LY-001",
+      "命中键": "目录结构违规",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_layout",
+      "检查项ID": "LY-002",
+      "命中键": "旧英文目录",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_layout",
+      "检查项ID": "LY-003",
+      "命中键": "缺中间件目录",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_layout",
+      "检查项ID": "LY-004",
+      "命中键": "备份体积超限",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_layout",
+      "检查项ID": "LY-005",
+      "命中键": "输出目录含 .DS_Store",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_draft_sync",
+      "检查项ID": "DS-001",
+      "命中键": "草稿与交付件不同步",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_contract_integrity",
+      "检查项ID": "CI-001",
+      "命中键": "契约缺失",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_contract_integrity",
+      "检查项ID": "CI-002",
+      "命中键": "哨兵丢失",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_contract_integrity",
+      "检查项ID": "CI-003",
+      "命中键": "SENTINELS 重复键",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_contract_integrity",
+      "检查项ID": "CI-004",
+      "命中键": "指纹变动",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_chapter_shape",
+      "检查项ID": "CS-001",
+      "命中键": "测算章骨架不符",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_chapter_shape",
+      "检查项ID": "CS-002",
+      "命中键": "表前无引出句",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_chapter_shape",
+      "检查项ID": "CS-003",
+      "命中键": "表后无解释段",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_chapter_shape",
+      "检查项ID": "CS-004",
+      "命中键": "全章无回指",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_case_reference",
+      "检查项ID": "CR-001",
+      "命中键": "参照案例未登记",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_case_reference",
+      "检查项ID": "CR-002",
+      "命中键": "未知 case_id",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_case_reference",
+      "检查项ID": "CR-003",
+      "命中键": "禁止复用事实",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_case_reference",
+      "检查项ID": "CR-E01",
+      "命中键": "项目配置不存在或损坏",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "build_cost_model verify",
+      "检查项ID": "CM-001",
+      "命中键": "测算引擎回归",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_fact_safety",
+      "检查项ID": "FT-001",
+      "命中键": "未登记事实（事实型章节）",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_fact_safety",
+      "检查项ID": "FT-002",
+      "命中键": "未登记事实（其余章节）",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-001",
+      "命中键": "交叉引用带章号",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-002",
+      "命中键": "正文出现节号",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-003",
+      "命中键": "术语不一致",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-004",
+      "命中键": "标题接标题·缺引子段",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-005",
+      "命中键": "引子段偏薄·不足三行",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-006",
+      "命中键": "引子段未引入标题",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-007",
+      "命中键": "并列分述缺总述段",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-008",
+      "命中键": "整节无配图",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-009",
+      "命中键": "标题式样",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-010",
+      "命中键": "图表连排",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-011",
+      "命中键": "图表前无引出句",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-012",
+      "命中键": "正文硬换行",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-013",
+      "命中键": "非法图表语法",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-014",
+      "命中键": "公式无引出句",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-015",
+      "命中键": "公式引出句不合体例",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-016",
+      "命中键": "公式引出句以冒号收尾",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-017",
+      "命中键": "公式引出句未出现名称",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-E01",
+      "命中键": "（执行错误）术语表解析失败",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_sanity",
+      "检查项ID": "FS-001",
+      "命中键": "symbol_undefined",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_sanity",
+      "检查项ID": "FS-002",
+      "命中键": "symbol_two_definitions",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_sanity",
+      "检查项ID": "FS-003",
+      "命中键": "symbol_two_units",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_sanity",
+      "检查项ID": "FS-004",
+      "命中键": "symbol_two_notations",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_sanity",
+      "检查项ID": "FS-005",
+      "命中键": "dim_conversion_missing",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_sanity",
+      "检查项ID": "FS-006",
+      "命中键": "dim_mismatch_addsub",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_sanity",
+      "检查项ID": "FS-007",
+      "命中键": "dim_mismatch_mul",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_wiring",
+      "检查项ID": "WR-001",
+      "命中键": "孤儿脚本",
+      "级别": "阻断",
+      "进dry_run": false,
+      "进release": false,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_wiring",
+      "检查项ID": "WR-002",
+      "命中键": "幽灵引用",
+      "级别": "阻断",
+      "进dry_run": false,
+      "进release": false,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-001",
+      "命中键": "dir_missing",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-002",
+      "命中键": "project_config_missing",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-003",
+      "命中键": "project_config_invalid",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-004",
+      "命中键": "missing_field",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-005",
+      "命中键": "invalid_value",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-006",
+      "命中键": "duplicate_chapter_no",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-007",
+      "命中键": "case_reference_no_id",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-008",
+      "命中键": "case_reference_no_reason",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-009",
+      "命中键": "fact_bad_category",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-010",
+      "命中键": "fact_no_evidence",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-011",
+      "命中键": "weight_tier_conflict",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-012",
+      "命中键": "weight_tier_no_source",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-013",
+      "命中键": "current_project_dangling",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-014",
+      "命中键": "advised_field",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-015",
+      "命中键": "draft_missing",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-016",
+      "命中键": "config_missing",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-017",
+      "命中键": "glossary_shape_unreadable",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-018",
+      "命中键": "fact_chapters_undeclared",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-019",
+      "命中键": "case_reference_unexplained",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-020",
+      "命中键": "weight_entry_unmatched",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial",
+      "检查项ID": "CL-006",
+      "命中键": "设问框架",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial",
+      "检查项ID": "CL-007",
+      "命中键": "口语动词",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_colloquial",
+      "检查项ID": "CL-008",
+      "命中键": "口语关联",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "gen_image",
+      "检查项ID": "IG-001",
+      "命中键": "描述过短",
+      "级别": "提示",
+      "进dry_run": false,
+      "进release": false,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_case_reference",
+      "检查项ID": "CR-004",
+      "命中键": "外部参考件登记不全",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_case_reference",
+      "检查项ID": "CR-005",
+      "命中键": "外部参考件事实疑似泄入",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_draft_sync",
+      "检查项ID": "DS-002",
+      "命中键": "草稿含一级标题·章标题由配置派生",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-018",
+      "命中键": "段落开头雷同",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-019",
+      "命中键": "正文清单化",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-020",
+      "命中键": "第一阶段含图标记",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-021",
+      "命中键": "同一素材多次引用",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-022",
+      "命中键": "图描述过短",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-023",
+      "命中键": "标题跳级",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-024",
+      "命中键": "表替代叙述",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-025",
+      "命中键": "实施阶段无时间",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-026",
+      "命中键": "脚手架残留",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-027",
+      "命中键": "长段无分层",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-028",
+      "命中键": "段落重复",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_figure_coverage",
+      "检查项ID": "FC-001",
+      "命中键": "配图缺口",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_figure_coverage",
+      "检查项ID": "FC-002",
+      "命中键": "视觉密度偏低",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_figure_coverage",
+      "检查项ID": "FC-003",
+      "命中键": "配图预声明未达标",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "figure_plan",
+      "检查项ID": "FP-001",
+      "命中键": "配图预声明未达标",
+      "级别": "提示",
+      "进dry_run": false,
+      "进release": false,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_granularity",
+      "检查项ID": "GR-004",
+      "命中键": "图文节奏偏枯",
+      "级别": "提示",
+      "进dry_run": false,
+      "进release": false,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_draft_sync",
+      "检查项ID": "DS-003",
+      "命中键": "母本已更新·派生件未同步",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_page_budget",
+      "检查项ID": "PB-001",
+      "命中键": "预计页数超支",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_page_budget",
+      "检查项ID": "PB-002",
+      "命中键": "目标页数与配图要求冲突",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_syntax",
+      "检查项ID": "FX-001",
+      "命中键": "latex_syntax",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_syntax",
+      "检查项ID": "FX-002",
+      "命中键": "piecewise_logic",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_formula_syntax",
+      "检查项ID": "FX-003",
+      "命中键": "unknown_command",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_numeric_consistency",
+      "检查项ID": "NC-001",
+      "命中键": "数字与公式对不上",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_numeric_consistency",
+      "检查项ID": "NC-002",
+      "命中键": "台账与正文脱节",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_numeric_consistency",
+      "检查项ID": "NC-003",
+      "命中键": "复算值越出声称区间",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_numeric_consistency",
+      "检查项ID": "NC-004",
+      "命中键": "表达式无法求值/台账损坏",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "harness_doctor",
+      "检查项ID": "DC-021",
+      "命中键": "formula_kit_drift",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_figure_provenance",
+      "检查项ID": "FP-01",
+      "命中键": "图像来源",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": false,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-029",
+      "命中键": "引出句与图表错配",
+      "级别": "阻断",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    },
+    {
+      "程序": "check_report_style",
+      "检查项ID": "RS-030",
+      "命中键": "独子小节",
+      "级别": "提示",
+      "进dry_run": true,
+      "进release": true,
+      "进hook": true,
+      "状态": "active"
+    }
+  ]
+}

@@ -16,5 +16,12 @@
     "ooxml_doc.py": "lib/parsers/ooxml_doc.py",
     "slicer_shouqian.py": "lib/extract/slicer_shouqian.py"
   },
-  "note": "由 知识库抽取harness `./kb vendor --to 售前` 生成；副本与源漂移时 `./kb vendor --to 售前 --check` 返 2。不要手改副本：改 KB 源再同步。"
+  "note": "由 知识库抽取harness `./kb vendor --to 售前` 生成；副本与源漂移时 `./kb vendor --to 售前 --check` 返 2。不要手改副本：改 KB 源再同步。",
+  "public_files": {
+    "__init__.py": "2d015706a46db19ebd774778b8fb4e558293339986afea35a7111fc9dac6392b",
+    "density_shouqian.py": "be6f4fb4478d071168ca9b2b6d074ebadd8f6bffe539fd2808c3d1d533c9acf5",
+    "ooxml_doc.py": "89ed95b7bc03b0fd562b760ea3efd20d7dc8683df34751d98baffc43efb2dea6",
+    "slicer_shouqian.py": "45b898ba187bef24f7a055d90b5ef43fdfc71d0f60fc62c68bee272a0a5401f2"
+  },
+  "public_note": "public_files 校验公开发布的文件字节；files 保留来源组件指纹。"
 }

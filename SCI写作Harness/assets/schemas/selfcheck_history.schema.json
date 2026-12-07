@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/selfcheck_history.schema.json",
+  "title": "图像模型出图的逐图尝试历史（W11-b；figures/selfcheck_history.json）",
+  "description": "draw_figures.py --go 在 figure_mode=image_model 下每批之后把逐图结果追加进来（项目锁，只追加不改写；W12 例外：--import-attempts 只给已有条目补 attempt_png / attempt_sha256 两个键）：{图名: [尝试, …]}，按时间先后。一条 = Codex 真起过的一次画图调用里的一张目标图（额度 / 鉴权失败、预算用完、Codex 不可用都不起调用，不记）。用途：(1) 该图最近一条 synced=false → 下一次任务书带「上一次生成未通过（Codex 自检）——本次必须避免」段、提示词末尾追加 PREVIOUS ATTEMPT FAILED ON 段；(2) 条数 = 已用的图像尝试次数，达到 config/paper.json.image_attempt_budget（缺省 4）→ block image_attempts_exhausted:<图名>。figures/work/ 每批会被重置、draw_record.json 每次 --go 整份重写，所以历史放在 figures/ 下。",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^fig_[a-z0-9_]+$"
+  },
+  "additionalProperties": {
+    "type": "array",
+    "items": {
+      "$ref": "#/$defs/attempt"
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "自检行该字段的原值（字符串原样）；没有自检行（调用失败、缺行）→ null"
+    },
+    "attempt": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "$ref": "$defs.schema.json#/$defs/iso_datetime"
+        },
+        "call_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "台账/codex/<call_id>/ 的目录名（台账/codex_calls.jsonl 同名）；结果路径缺失时 null"
+        },
+        "session_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "batch": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "prompt_sha256": {
+          "$ref": "$defs.schema.json#/$defs/sha256",
+          "description": "这次交给 image_gen 的提示词（含 PREVIOUS ATTEMPT FAILED ON 段）的 sha256"
+        },
+        "base_prompt_sha256": {
+          "$ref": "$defs.schema.json#/$defs/sha256",
+          "description": "不含 PREVIOUS ATTEMPT FAILED ON 段的提示词正文的 sha256（与上一次相同 = 规格 / 数据没变）"
+        },
+        "synced": {
+          "type": "boolean",
+          "description": "这次的图过了自检与控制器核验、同步进 figures/out"
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "viewed": {
+              "$ref": "#/$defs/field"
+            },
+            "text_verbatim": {
+              "$ref": "#/$defs/field"
+            },
+            "edges": {
+              "$ref": "#/$defs/field"
+            },
+            "values": {
+              "$ref": "#/$defs/field"
+            }
+          },
+          "required": [
+            "viewed",
+            "text_verbatim",
+            "edges",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        "note": {
+          "type": "string",
+          "description": "自检行末尾 Codex 的说明原文（没有 → 空串）"
+        },
+        "line": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "自检行原文"
+        },
+        "failed": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "viewed",
+              "text_verbatim",
+              "edges",
+              "values",
+              "selfcheck_line"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "未过的自检字段（selfcheck_line = 没有合格的自检行）"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "这张图这次没同步的原因（控制器判定原文：自检不符 / 缺行 / PNG 不合格 / 没交 / 调用失败 …）；同步了 → []"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "这张图这次的 finding 规则名"
+        },
+        "source": {
+          "enum": [
+            "draw",
+            "draw_record"
+          ],
+          "description": "draw = --go 当批写入；draw_record = 从 W11-b 之前的 figures/work/draw_record.json 导入"
+        },
+        "attempt_png": {
+          "type": "string",
+          "pattern": "^figures/attempts/fig_[a-z0-9_]+/attempt_[1-9][0-9]*\\.png$",
+          "description": "（W12）这次交的 PNG 的存档（项目相对路径 figures/attempts/<图名>/attempt_<k>.png，k = 该图第 k 条历史）；不论同步与否，每批之后由控制器从 figures/work/out/<图名>.png 复制；没交图 → 没有这个键。draw_figures --import-attempts 可给 W12 之前的条目补上。draw_figures --accept-best 只从有存档（且 sha 对得上）的尝试里挑"
+        },
+        "attempt_sha256": {
+          "$ref": "$defs.schema.json#/$defs/sha256",
+          "description": "（W12）存档 PNG 的 sha256"
+        }
+      },
+      "required": [
+        "when",
+        "call_id",
+        "prompt_sha256",
+        "synced",
+        "fields",
+        "note",
+        "problems"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "attempt_png": [
+          "attempt_sha256"
+        ],
+        "attempt_sha256": [
+          "attempt_png"
+        ]
+      }
+    }
+  }
+}

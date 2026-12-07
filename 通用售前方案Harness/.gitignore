@@ -24,3 +24,23 @@ __pycache__/
 *.key
 .env
 !assets/README.txt
+
+# 仅公开列出的通用契约与合成教学预设。
+!assets/contracts/
+assets/contracts/*
+!assets/contracts/口语词表.json
+!assets/contracts/块级要素契约.md
+!assets/contracts/报告体契约.md
+!assets/contracts/报告框架与颗粒度.md
+!assets/contracts/测算章骨架.json
+!assets/contracts/闸清单.json
+!assets/contracts/颗粒度基准.json
+!assets/contracts/.fingerprints.json
+!assets/presets/
+assets/presets/*
+!assets/presets/测算预设/
+assets/presets/测算预设/*
+!assets/presets/测算预设/公开教学.json
+!assets/methodology.md
+
+!assets/presets/生图范式.md

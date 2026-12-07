@@ -1,0 +1,339 @@
+{
+  "version": 2,
+  "rebuildable_indexes": [
+    "build/claim_locations.json",
+    "bib/kb_index.json"
+  ],
+  "stages": [
+    {
+      "id": "S0",
+      "name": "立项",
+      "enabled": true,
+      "depends": [],
+      "products": [
+        "config/paper.json",
+        "config/claims.json",
+        "inputs/登记表.json"
+      ],
+      "gates": [
+        "check_scoping.py"
+      ],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/schemas/$defs.schema.json",
+        "assets/schemas/claims.schema.json",
+        "{profile}"
+      ],
+      "post_pass_builders": [],
+      "pre_gate_builders": []
+    },
+    {
+      "id": "S1",
+      "name": "证据导入与核验",
+      "enabled": true,
+      "depends": [
+        "S0"
+      ],
+      "products": [
+        "evidence/ledger_spec.json",
+        "evidence/ledger.json",
+        "evidence/data/*",
+        "config/method_facts.json",
+        "config/experiments.json",
+        "paper/evidence.tex",
+        "config/symbols.json",
+        "paper/method_facts.tex"
+      ],
+      "gates": [
+        "check_ledger.py",
+        "check_experiment_protocol.py"
+      ],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/schemas/$defs.schema.json",
+        "assets/schemas/ledger_spec.schema.json",
+        "assets/schemas/ledger.schema.json",
+        "assets/schemas/experiments.schema.json"
+      ],
+      "post_pass_builders": [],
+      "pre_gate_builders": []
+    },
+    {
+      "id": "S1_5",
+      "name": "文献检索与知识库",
+      "enabled": true,
+      "depends": [
+        "S1"
+      ],
+      "products": [
+        "bib/queries.json",
+        "bib/candidates.json",
+        "bib/kb/**",
+        "bib/kb_index.json"
+      ],
+      "gates": [
+        "check_kb.py"
+      ],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/schemas/$defs.schema.json",
+        "assets/schemas/queries.schema.json",
+        "assets/schemas/candidates.schema.json",
+        "assets/schemas/kb_meta.schema.json",
+        "assets/journals/*/*/exemplar_profile.json",
+        "{project}/config/positioning.md",
+        "{project}/config/claims.json",
+        "{project}/paper/refs.bib"
+      ],
+      "post_pass_builders": [],
+      "pre_gate_builders": [
+        "build_kb_index.py"
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "文献与定位",
+      "enabled": true,
+      "depends": [
+        "S1",
+        "S1_5"
+      ],
+      "products": [
+        "paper/refs.bib",
+        "bib/verification.json",
+        "config/positioning.md",
+        "bib/cache/*",
+        "bib/confirmations/*",
+        "bib/materials/*"
+      ],
+      "gates": [
+        "check_bib.py"
+      ],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/schemas/$defs.schema.json",
+        "assets/schemas/bib_verification.schema.json"
+      ],
+      "post_pass_builders": [],
+      "pre_gate_builders": []
+    },
+    {
+      "id": "S2_5",
+      "name": "研究准入",
+      "enabled": true,
+      "depends": [
+        "S1",
+        "S2"
+      ],
+      "products": [
+        "config/claims.lock.json",
+        "台账/reviews/preflight_*.json"
+      ],
+      "gates": [
+        "check_research_readiness.py"
+      ],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/contracts/审查判断项.json",
+        "assets/schemas/$defs.schema.json",
+        "assets/schemas/claims.schema.json",
+        "assets/schemas/ledger.schema.json",
+        "assets/schemas/review_result.schema.json",
+        "assets/schemas/review_record.schema.json",
+        "assets/schemas/review_packet_manifest.schema.json",
+        "{profile}"
+      ],
+      "post_pass_builders": [
+        "build_claim_lock.py"
+      ],
+      "pre_gate_builders": []
+    },
+    {
+      "id": "S3",
+      "name": "大纲与断言",
+      "enabled": true,
+      "depends": [
+        "S2_5"
+      ],
+      "products": [
+        "outline/outline.md",
+        "outline/assertions.json",
+        "outline/assertions.lock.json",
+        "figures/figure_spec.json"
+      ],
+      "gates": [
+        "check_outline.py",
+        "check_figure_spec.py"
+      ],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/schemas/$defs.schema.json",
+        "assets/schemas/assertions.schema.json",
+        "assets/schemas/claims.schema.json",
+        "assets/schemas/ledger.schema.json",
+        "assets/schemas/figure_spec.schema.json",
+        "{profile}"
+      ],
+      "post_pass_builders": [],
+      "pre_gate_builders": []
+    },
+    {
+      "id": "S4",
+      "name": "分析图表",
+      "enabled": true,
+      "depends": [
+        "S3"
+      ],
+      "products": [
+        "figures/src/make_figures.py",
+        "figures/out/*",
+        "figures/figure_manifest.json",
+        "台账/reviews/figure_*.json"
+      ],
+      "gates": [
+        [
+          "check_figure_style.py"
+        ],
+        [
+          "review_figures.py",
+          "--check"
+        ]
+      ],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/contracts/图表风格契约.md",
+        "assets/schemas/$defs.schema.json",
+        "assets/schemas/figure_spec.schema.json",
+        "assets/schemas/figure_manifest.schema.json",
+        "assets/schemas/review_result.schema.json",
+        "assets/schemas/review_record.schema.json",
+        "{profile}"
+      ],
+      "post_pass_builders": [],
+      "pre_gate_builders": []
+    },
+    {
+      "id": "S5",
+      "name": "逐节撰写",
+      "enabled": true,
+      "depends": [
+        "S3",
+        "S4"
+      ],
+      "products": [
+        "paper/sections/*.tex",
+        "台账/reviews/section_*.json",
+        "台账/citation_candidates.json"
+      ],
+      "gates": [
+        "check_numbers.py",
+        [
+          "check_style.py",
+          "--source",
+          "sections"
+        ],
+        [
+          "review_judgment.py",
+          "--phase",
+          "section",
+          "--check"
+        ],
+        [
+          "check_citations.py"
+        ]
+      ],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/contracts/审查判断项.json",
+        "assets/schemas/$defs.schema.json",
+        "assets/schemas/assertions.schema.json",
+        "assets/schemas/claims.schema.json",
+        "assets/schemas/ledger.schema.json",
+        "assets/schemas/bib_verification.schema.json",
+        "assets/schemas/review_result.schema.json",
+        "assets/schemas/review_record.schema.json",
+        "assets/schemas/review_packet_manifest.schema.json",
+        "{profile}",
+        "assets/contracts/数学常数允许列表.json",
+        "assets/journals/*/*/exemplar_profile.json"
+      ],
+      "post_pass_builders": [
+        "build_claim_index.py"
+      ],
+      "pre_gate_builders": [
+        "build_citation_candidates.py"
+      ]
+    },
+    {
+      "id": "S6",
+      "name": "拼装与编译",
+      "enabled": true,
+      "depends": [
+        "S5"
+      ],
+      "products": [
+        "paper/main.tex",
+        "build/paper.pdf",
+        "build/main.log",
+        "build/compile_record.json",
+        "build/deps.json"
+      ],
+      "gates": [
+        "check_compile.py",
+        "check_limits.py",
+        "check_assembly.py",
+        "check_layout.py",
+        "check_anonymization.py"
+      ],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/templates/ieeetran/*",
+        "assets/schemas/figure_manifest.schema.json",
+        "{profile}"
+      ],
+      "post_pass_builders": [
+        "build_review_pdf.py",
+        "export_docx.py",
+        "build_figure_issue_report.py",
+        "compare_layout.py"
+      ],
+      "pre_gate_builders": []
+    },
+    {
+      "id": "S7",
+      "name": "终审与交付",
+      "enabled": false,
+      "depends": [
+        "S6"
+      ],
+      "products": [
+        "输出/验收报告.md"
+      ],
+      "gates": [],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json",
+        "assets/contracts/审查判断项.json",
+        "{profile}"
+      ],
+      "post_pass_builders": [],
+      "pre_gate_builders": []
+    },
+    {
+      "id": "S8",
+      "name": "返修",
+      "enabled": false,
+      "depends": [
+        "S7"
+      ],
+      "products": [
+        "revision/*"
+      ],
+      "gates": [],
+      "rule_inputs": [
+        "assets/contracts/阶段表.json"
+      ],
+      "post_pass_builders": [],
+      "pre_gate_builders": []
+    }
+  ]
+}

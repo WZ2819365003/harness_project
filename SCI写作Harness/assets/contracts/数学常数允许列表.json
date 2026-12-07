@@ -1,0 +1,54 @@
+{
+  "version": "1.0",
+  "numbers": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "10",
+    "100",
+    "0.5",
+    "1.5",
+    "1e-3"
+  ],
+  "structural_rules": [
+    {
+      "id": "script_integer",
+      "说明": "上下标里的整数：x^2、x_2（后者 NUMBER_RE 本就不匹配）、x_{12}、e^{-1}、\\sigma^{2}——花括号里只有一个（可带符号的）整数，或 ^/_ 后直接跟数字。"
+    },
+    {
+      "id": "frac_integer",
+      "说明": "\\frac / \\tfrac / \\dfrac / \\cfrac 的参数是单个整数：\\frac{3}{2}、\\tfrac{1}{2}。参数里有小数或别的内容不算（\\frac{3}{7.5} 的 7.5 仍 naked）。"
+    },
+    {
+      "id": "tag",
+      "说明": "式号：\\tag{…} / \\tag*{…} 的参数（\\label / \\eqref 早已在豁免区）。"
+    }
+  ],
+  "math_environments": [
+    "equation",
+    "equation*",
+    "align",
+    "align*",
+    "alignat",
+    "alignat*",
+    "flalign",
+    "flalign*",
+    "gather",
+    "gather*",
+    "multline",
+    "multline*",
+    "eqnarray",
+    "eqnarray*",
+    "math",
+    "displaymath"
+  ],
+  "math_delimiters": [
+    "$…$",
+    "$$…$$",
+    "\\(…\\)",
+    "\\[…\\]"
+  ],
+  "未实施": "设计稿 §3.2 的上下文规则（`10^{-3}` 出现在 learning rate 附近时算参数、须来自事实表）本版不做：允许列表内的数字在任何数学环境里都放行。没配对的 $（或跨空行未闭合的 $）不算数学环境。"
+}

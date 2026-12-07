@@ -1,199 +1,95 @@
-<h1 align="center">✝️</h1>
+# Harness Project · 四类文档的生成、校验与交付
 
-<h1 align="center">AI 的潮水一层层漫上来，<br>这些沉在滩上的，就成了旧时代的墓碑。</h1>
+Harness Project 将专利技术交底书、技术标书、SCI 论文和售前方案的编制过程拆成可执行、可复查的阶段。使用者提供原始材料并确认关键判断，AI 按阶段指引提取事实、编制大纲、撰写或修订正文。Python 和 Node.js 脚本负责核对证据、检查阶段产物、渲染文档并记录结果。每项业务有自己的入口、项目目录和交付标准。
 
-<p align="center">谨以此，缅怀那些还在为一个闸门熬到凌晨、<br>仍相信流程能替人兜住疏忽的夜晚。</p>
+| 要完成的任务 | 从这里开始 | 主要交付物 | 模块版本 |
+| --- | --- | --- | --- |
+| 说明发明如何实现、各项改进如何验证 | [专利技术交底书](通用专利Harness/README.md) | 七章交底书 Word、装配核对结果、验收报告 | 1.2.0 |
+| 逐项响应招标文件，并保留模板及评分条款的对应关系 | [技术标书](通用投标Harness/README.md) | 技术标 Word、响应索引、审查和整改记录 | 2.1.1 |
+| 将实验数据、论断、引用与论文稿件对应起来 | [SCI 论文](SCI写作Harness/README.md) | 证据台账、LaTeX 稿、审阅用 PDF 和 Word、证据缺口清单 | 0.2.0 |
+| 将客户需求、建设范围和测算依据组织为方案 | [售前技术方案](通用售前方案Harness/README.md) | 方案 Word、启用时的测算结果、装配及发布清单 | 1.0.0 |
 
----
+仓库发行版 **v1.0.0** 固定了表中四个模块的公共代码、运行资产和示例。按发行标签检出可以复现同一套文件。[版本记录](CHANGELOG.md) · [GitHub Releases](https://github.com/WZ2819365003/harness_project/releases)
 
-# Harness Project
+## 第一章　用样例验证第一条流程
 
-四套把「文档类交付」工程化的框架：**专利技术交底书**、**技术标书**、**SCI 论文**、**售前方案**。
-
-它们解决的是同一个问题：这类文档的价值不在辞藻，而在可复现、可划界、可验收。但人在写到第一万字时，注意力和写第一段时已经不一样了——支柱断链、数据与公式对不上、图悄悄丢了、口径前后不一，这些缺陷都极其隐蔽。四套框架的共同答案是把每一次踩过的坑从「人要记得」变成「机制自动拦」：流程拆成有明确产物的阶段，阶段之间架一道道脚本闸门，产物文件本身就是接口。
-
----
-
-## 什么叫「harness 工程」
-
-harness 原本是试验台上的夹具：把被测件固定住、接上仪表，让同一次试验可以被别人重跑一遍。这套东西借的就是这层意思——模型是那个会漂的件，harness 是夹住它的那副夹具。
-
-它夹住的不是人的笔，是三样最容易丢的东西：顺序、边界、判据。所以一个 harness 工程的最小骨架只有四件：
-
-1. **一张阶段表**。谁是上游、谁是下游、哪一步允许跳过、跳过要留什么痕迹。
-2. **一份产物契约**。每个阶段必须交出哪个文件、叫什么名、里面必须有哪几块。产物文件是阶段之间唯一的接口，上下文不直接传递。
-3. **一组闸脚本**。每个脚本只回答一个问题，且只回答 pass 或 fail；结论落在退出码上，不落在措辞里。
-4. **一套失败语义**。红了之后能做什么、不能做什么、谁签字才放行。
-
-这四件之外的一切——提示词、话术、模型选型——都是可替换件。这也是四套工程为什么长得像：它们的差别不在骨架，而在往骨架里填的行业知识。
-
----
-
-## 共同架构：四层分离，产物即接口
-
-| 层 | 目录 | 职责 |
-|---|---|---|
-| 知识层 | `skills/` | 每个 skill 对应一个阶段或一项专门能力，按需加载，执行者任一时刻只背负当前阶段需要的知识 |
-| 引擎层 | `lib/` | 与行业无关的脚本与回归测试：渲染、闸门、装配对账。铁律是「机制不认行业」 |
-| 资产层 | `assets/` | 被 skill 引用的方法论、契约、格式预设、写法样板 |
-| 数据层 | `projects/` | 每个真实项目一个子目录，不纳入版本管理 |
-
-层与层之间从不直接传上下文，只通过项目里的配置文件与草稿文件交接。
-
-**本仓库只公开知识与引擎两层**，`assets/` 与 `projects/` 见下文「未公开内容」。
-
----
-
-## 四套框架速览
-
-| 框架 | 解决什么 | 编排入口 | 阶段 | skills |
-|---|---|---|---|---|
-| `通用专利Harness` | 写专利技术交底书：七章、三支柱纵向贯通、代理师可据以拆权利要求 | 无统一 runner，按阶段调 `lib/scripts/*.py` | 六阶段 + AI 生图支路 | 8 |
-| `通用投标Harness` | 写中文技术标书：从招标文件解析到成品 docx | `lib/scripts/harness_run.py` | S1–S5 + release | 15 |
-| `SCI写作Harness` | 写英文 SCI 论文：从选题定位到投稿包 | `lib/scripts/harness_run.py` | S0–S6（含 S2_5） | 11 |
-| `通用售前方案Harness` | 写售前技术方案：从客户交底到可出件 docx | `lib/scripts/harness_run.py` | P0–P5 | 6 |
-
-规模（本仓库内可核实的统计）：Python 脚本 85 / 129 / 253 / 107 个，含测试的文件 48 / 52 / 127 / 39 个。
-
----
-
-## 快速开始
-
-### 0. 公共前提
+以下示例从三份合成的招标材料开始。它适合首次接触本仓库的读者，也适合检查 AI 所用终端的 Python 和 Word 渲染环境。准备 Git、Python 3.12、Node.js 和 npm，在 macOS 或 Linux 终端执行以下命令。
 
 ```bash
-git clone https://github.com/WZ2819365003/harness_project.git
-cd harness_project
-
-python3 --version        # 需要 3.10+
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r 通用专利Harness/requirements.txt     # 各项目分别有 requirements.txt
+git clone --branch v1.0.0 https://github.com/WZ2819365003/harness_project.git
+cd harness_project/通用投标Harness
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+npm ci
+python examples/run_demo.py
 ```
 
-每个工程还需要一个能执行 skill 的 LLM 客户端（Claude Code、Codex 等）。`skills/` 里是给模型读的指令，`lib/scripts/` 是不依赖模型的确定性校验。
+示例会走完材料解析、路由选择及大纲冻结，渲染并回读装配后的 Word，同时检验缺少成稿审查记录时发布流程是否会拒绝交付。运行样例无需真实客户资料或模型账户。希望打开并保留一份可编辑成品时，可以按专利模块首章的命令生成含四张表和六个行间公式的七章交底书。[专利 Word 样例](通用专利Harness/README.md)
 
-### 1. 通用专利Harness
+## 第二章　总体流程与阶段交接
 
-**六阶段**：交底理解 → 大纲生成 → 前置审查 → 逐块撰写 → 拼装出件 → 终极审查。支路 AI 生图在撰写第二阶段后、拼装前插入。
-
-```bash
-cd 通用专利Harness
-
-# 建项目（资料可以为空）
-python3 lib/scripts/harness_start.py --new 项目名 --topic "一种……方法" --from ~/资料
-
-python3 lib/scripts/preprocess.py                    # docx/pdf 转文本、图片建素材索引
-python3 lib/scripts/retrieve_prior_art.py --init     # 现有技术检索底稿
-python3 lib/scripts/check_outline_coverage.py        # 结构覆盖闸
-python3 lib/scripts/check_pillar_alignment.py        # 支柱贯通闸（核心）
-python3 lib/scripts/build_search_queries.py --write
-python3 lib/scripts/analyze_grant_prospect.py --init # 授权前景分析表
-python3 lib/scripts/check_grant_risk.py              # 高风险支柱阻断撰写
-python3 lib/scripts/build_writing_tasks.py --chapter 5 --write
-python3 lib/scripts/check_draft_scope.py --stage text
-python3 lib/scripts/check_draft_scope.py --stage visual
-python3 lib/scripts/check_assembly.py                # 装配对账：缺章/丢图/丢表
+```mermaid
+flowchart TD
+    A[原始材料与交付目标] --> B[选择模块并初始化项目]
+    B --> C[提取事实、建立来源或约束记录]
+    C --> D[编制大纲并明确各节依据]
+    D --> E[分块撰写与复核]
+    E --> F[装配 Word 或编译论文]
+    F --> G{交付条件是否满足}
+    G -->|满足| H[交付文件与核对记录]
+    G -->|缺项| I[按报告定位草稿、配置或证据]
+    I --> E
+    I --> C
 ```
 
-核心概念是 **pillar（支柱）**：在 `config/项目配置.json` 里声明三个技术大点认领的缺陷、目标、效果和「关键区别」，大纲与草稿用 `[P1]` / `[P1-2]` / `[D1]` 锚标记落点，闸门据此校验缺陷→目的→方案→实施例→效果五处是否对得上（孤点、串位都能报）。
+**项目信息保存在文件中。** 更换执行者时，可以从现有的配置、大纲、草稿和检查记录恢复工作。下表说明各环节交接哪些信息，以及下游如何使用它们。四套模块的阶段编号和实际命令见各自的使用手册。
 
-### 2. 通用投标Harness
+| 环节 | 执行方式 | 下游读取的内容 |
+| --- | --- | --- |
+| 建项与归档 | 确定交付类型，在对应模块创建项目，归档原始文档、数据文件或客户交底，记录项目路径。 | 当前项目的材料、目标与基础配置。 |
+| 提取事实与约束 | 专利登记缺陷与技术支柱，标书提取需求与格式约束，论文从输入数据生成证据台账，售前登记客户事实与建设范围。 | 可回查的事实条目、证据键或响应要求。 |
+| 编制与确认大纲 | 将每项事实分配给相应章节。对需要业务判断的事项，记录用户确认或对应的审查结论。 | 分章大纲及其与技术支柱、评审要素或论文论断的对应关系。 |
+| 撰写与复核 | 按当前阶段的技能编制草稿，核对公式、表格、配图与引用。标书还要求独立审查与一次精修。 | 可供装配的分章文件、图表素材、复核记录。 |
+| 装配与输出 | 专利、标书和售前使用各自的 Word 渲染与装配流程。SCI 将论文章节、图表及数值宏拼装为 LaTeX 并调用编译链。 | 项目输出目录中的文档，以及相应的检查清单或报告。 |
+| 验收与恢复 | 核验章节、图表和来源，读取阶段结果。缺少产物时先补对应文件，上游变化时重跑受影响的检查。 | 可交付文件、尚需人工确认的事项，以及可定位问题的记录。 |
 
-**五阶段 + 发布**，当前开工入口是 `skills/投标总纲/SKILL.md`。
+以专利模块为例，第五章中的支柱编号 `P1` 需要在第六章有可对应的实施过程。公开样例会删除实施例中的锚标记，验证贯通检查确实能发现断点。论文模块用另一种方式解决相近的问题，正文中的数值通过证据键回查输入数据，审阅与投稿两种目标分别保存检查结果。[专利验证用例](通用专利Harness/lib/tests/test_e2e_smoke.py) · [论文验证示例](SCI写作Harness/examples/verify.py)
 
-```bash
-cd 通用投标Harness
+## 第三章　四条业务流程
 
-python3 lib/scripts/project_route.py --json                    # 先看项目分支
-python3 lib/scripts/harness_start.py --new 项目名 --from ~/Downloads/投标材料 --write-project
-python3 lib/scripts/harness_run.py run s1                      # 逐阶段推进
-python3 lib/scripts/check_outline_coverage.py
-python3 lib/scripts/check_draft_scope.py 草稿/XX_*.md --stage text
-python3 lib/scripts/assemble_into_framework.py
-python3 lib/scripts/check_table_headers.py 输出/*_技术_*.docx --min 0.70
-python3 lib/scripts/verify_bid.py --final                      # 终审
-python3 lib/scripts/harness_run.py release                     # 交付
+### 3.1 专利技术交底书
+
+交底理解阶段把发明人的材料归入项目，并建立缺陷和支柱配置。大纲阶段将技术支柱映射到七章结构。前置审查先核对检索结果与方案差异，再按子点生成写作任务。正文和配图完成后，渲染器生成可编辑的 Word 公式并连续编号图表。终审重新核对成稿，验收报告列出机械检查和独立复核结果。[六阶段执行手册](通用专利Harness/README.md)
+
+### 3.2 技术标书
+
+S0 从招标材料中提取需求和格式约束。S1 确认框架及点对点应答等路由。S2 将要求落实到大纲和响应位置并冻结，供 S3 分块撰写、独立审查和原文精修。S4 把章节装入目标框架。S5 与发布命令核查项目记录和最终文件，供交件前复验。[阶段命令与示例](通用投标Harness/README.md)
+
+### 3.3 SCI 论文
+
+S0 登记选题及目标期刊。S1 从实验输入生成证据台账，S1_5 和 S2 建立文献、核对定位。S2_5 审核研究依据，S3 将可支持的论断分配至大纲，S4 和 S5 分别生产图表、撰写章节，S6 拼装审阅文稿。执行时每次显式选择 `review` 或 `submission` 目标，两者分开记录。投稿打包与返修阶段的启用状态见模块阶段表。[论文运行手册](SCI写作Harness/README.md) · [阶段表](SCI写作Harness/assets/contracts/阶段表.json)
+
+### 3.4 售前技术方案
+
+P0 归档客户交底，P1 确定方案类型与参照材料，P2 形成大纲并记录确认。需要经济测算时，P3a 先生成并锁定计算结果，P3 再据此撰写正文、配置图表。P4 生成待发布文档与装配清单，P5 核对交付条件后发布。用户可借助阶段状态判断上游变化影响了哪些下游产物。[售前阶段与操作说明](通用售前方案Harness/README.md)
+
+## 第四章　由 AI 调用
+
+执行器需要能读取本地文件、设置工作目录并运行命令。先按交付物选定一个模块，再读取该模块的总纲技能。各模块复用了部分脚本文件名，命令应在相应模块目录执行。[仓库级 AI 入口](AGENTS.md)
+
+```text
+使用这个仓库的投标 Harness 处理我提供的材料。先确认资料目录及目标交付物，
+读取模块 README 和投标总纲，使用文档中的初始化入口建项。
+这次执行到 S2 大纲冻结。返回项目路径、需求清单、大纲、各阶段校验结果；
+若资料不足，指出受影响的条款、需要补充的文件和恢复步骤。
 ```
 
-路由与边界见 `docs/重构/路由说明.md`；README 里的历史数量不作为路由判据。
+| 文件位置 | 执行器的用法 |
+| --- | --- |
+| `skills/<阶段>/SKILL.md` | 读取当前阶段的输入要求、撰写方法和结束条件。 |
+| `lib/scripts/` | 运行模块原生 CLI，保留命令、退出码和报告中的具体问题。 |
+| `assets/` | 读取当前模块分发的公共模板、契约、格式规则或数据模式。 |
+| `projects/` 或显式指定的项目路径 | 写入本项目配置、材料、草稿和输出。续跑前核对项目身份和当前产物。 |
 
-### 3. SCI写作Harness
-
-**S0–S6 阶段 DAG，两级交付**（`review` / `submission`）。`runner` 会建台账、跑闸、写门禁清单，阶段未 PASS 时下游只能 `--force --reason` 越过并留痕。
-
-```bash
-cd SCI写作Harness
-U=python3
-
-$U lib/scripts/harness_run.py run S0 --target review
-$U lib/scripts/harness_run.py run S1 --target review
-$U lib/scripts/harness_run.py run S2 --target review     # 定位论断无人确认会直接判 2
-$U lib/scripts/harness_run.py run S2_5 --target review
-$U lib/scripts/harness_run.py run S3 --target review     # 含 figure_spec 检查
-$U lib/scripts/harness_run.py run S4 --target review
-$U lib/scripts/harness_run.py run S5 --target review
-$U lib/scripts/harness_run.py run S6 --target review
-$U lib/scripts/harness_run.py status                     # 各阶段状态与指纹
-```
-
-### 4. 通用售前方案Harness
-
-**P0–P5 六阶段**，编排器带接线自检与指纹失效（改一份草稿只动 P3+ 的指纹，不误伤 P0–P2）。
-
-```bash
-cd 通用售前方案Harness
-
-python3 lib/scripts/harness_run.py --map          # 打印阶段表 + 接线自检
-python3 lib/scripts/harness_run.py run P0
-python3 lib/scripts/harness_run.py status          # PASS/FAIL/SKIPPED/STALE
-python3 lib/scripts/harness_run.py next            # 下一步该做什么
-```
-
-闸门覆盖：契约完整性、事实登记、公式语法与量纲、颗粒度、口语化、配图覆盖与来源、页数预算、docx 版面、草稿与产物同步。
-
----
-
-## 未公开内容：`assets/` 与 `projects/`
-
-这两个目录**刻意不在本仓库中**，各自留了一份 `README.txt` 说明。
-
-- `projects/`：真实客户/论文项目的数据层，含客户原始资料、草稿、成品、素材库。属于委托内容或未发表材料，不能公开。
-- `assets/`：被 skill 引用的资产——方法论红线、块级要素契约、格式预设、写法样板、真实案例截图。其中相当一部分是从真实项目切出来的，且体积较大。
-
-**这意味着本仓库不是开箱即跑的分发包**。要让某一套跑起来，你得自建 `assets/`（按各项目 `README.md` 与 skill 里的引用路径补齐），或者把 skill 里指向 `assets/` 的引用改成你自己的资料。这也正是「知识层与资产层分离」的好处：把行业内容换掉，机制层不用动。
-
-配置驱动是硬约束：接入一个新项目原则上只改 `config/`（专利纳）或 `projects/<项目>/配置/`，`lib/` 一行不动。如果你发现必须改引擎层才能适配新行业，那是框架的缺陷，不是用法。
-
----
-
-## 家族的其余成员
-
-这次只开源这四套，是家族里「文档类、可脱敏、结构最完整」的那一批。同一台机器上还有这些没有放出来：
-
-| 工程 | 体量 | 为什么没放出来 |
-|---|---|---|
-| 挖漏洞Harness | 2.0 G | 攻击面清单与 payload 库，公开即等于武器化 |
-| 知识库抽取Harness | 1.8 G | 语料来自未授权来源 |
-| 数据挖掘Harness | 31 G | 数据集本身不可分发 |
-| PPT制作Harness | 1.8 G | 模板与图库是商用素材 |
-| 微信公众号软文Harness | 108 M | 账号矩阵与投放数据 |
-| 通用模块 / personal-skills | 53 M / 29 M | 与上面各套强耦合，单独拿出去跑不起来 |
-
-同样的骨架，装进去的东西不一样，命运就不一样。这大概是这套东西最诚实的一句注脚。
-
----
-
-## 已知限制
-
-- **闸门验的是形式与算术，不是学术/商业判断**。授权风险闸输出的是风险提示与规避建议，不是授权结论；能不能授权由审查员定。
-- **渲染与生图依赖外部服务**。`AI生图` 需要自备图片 API；docx 渲染依赖 `python-docx`。
-- **测试集按原始环境编写**，部分 fixture 指向真实案例的切片，脱敏后语义未变但可能有个别断言需要按你的环境重校。
-- **不同框架的成熟度不同**：专利与售前的自省文档最全（含真实翻车记录），投标的文档与代码漂移最严重（README 的历史数量已滞后），SCI 的测试量最大但曾有两例红测（防假绿相关）未修。
-
----
-
-## 许可
-
-Apache License 2.0，见 [LICENSE](LICENSE)。
-
-这套东西的价值来自踩坑，坑是真实的，代价也是真实的。如果它对你有用，欢迎提 issue 讲讲你在哪一步翻车了——那正是下一道闸门的来源。
+外部文献检索、模型复核、图片生成和论文排版依赖各模块手册列出的资料、账户或系统工具。各手册分别说明离线示例验证到哪一步，以及正式交付还需要哪些输入。代码使用 Apache License 2.0。[许可证](LICENSE)

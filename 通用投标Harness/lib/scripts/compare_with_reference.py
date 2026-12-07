@@ -40,7 +40,7 @@ except ImportError:
 MAP = {prefix: {"draft": c["draft"], "refs": c.get("参考成品", []),
                 "chinese": c.get("中文编号", ""), "title": c["标题"],
                 "note": f"{c['标题']}对标（详实度达成比下限 {int(c.get('对标达成比下限',0)*100)}%，小节级参考见 映射表.md）"}
-       for prefix, c in CFG["章节"].items()}
+       for prefix, c in CFG.get("章节", {}).items()}
 FUNC_RE = re.compile(r'^\s*(#{2,4}\s*)?\*{0,2}(（[0-9一二三四五六七八九十]+）|\([0-9]+\)|[0-9]+[）\.]、?)')
 HEAD_RE = re.compile(r'^\s*([一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\d+\.\d+|\d+、)')
 SECTION_RE = re.compile(r'^##\s*(?:（([一二三四五六七八九十]+)）|([一二三四五六七八九十]+)章)\s*(.*)$')

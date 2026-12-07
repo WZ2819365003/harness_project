@@ -39,6 +39,9 @@ def create_project(
     switch: bool = True,
     stamp: str | None = None,
 ) -> Path:
+    if not name.strip() or name in {".", ".."} or "/" in name or "\\" in name:
+        raise ValueError("请使用单一目录名作为项目名。")
+    table = load_stage_table()
     proj = paths.HARNESS_ROOT / "projects" / f"{stamp or datetime.now().strftime('%Y%m%d')}_{name}"
     if proj.exists():
         raise FileExistsError(
@@ -46,6 +49,7 @@ def create_project(
             f"  接着做：export {paths.ENV_VAR}=projects/{proj.name}\n"
             f"  另起一个：换个项目名"
         )
+    proj.mkdir(parents=True, exist_ok=False)
     for sub in SUBDIRS:
         (proj / sub).mkdir(parents=True, exist_ok=True)
 
@@ -68,7 +72,7 @@ def create_project(
     (proj / "inputs" / "登记表.json").write_text(
         json.dumps({"version": 1, "items": []}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    init_state(root=proj, table=load_stage_table())
+    init_state(root=proj, table=table)
 
     if switch:
         (paths.HARNESS_ROOT / ".current_project").write_text(

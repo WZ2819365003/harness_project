@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/candidates.schema.json",
+  "title": "文献候选 bib/candidates.json（W10-B · S1_5；search_literature.py 合并写入，筛选字段由人/代理写）",
+  "description": "去重键依次为 DOI（小写）、arXiv id、题名归一；search_literature 只增补检索来源与缺失字段，**永不覆盖** triage 与 kb_key。",
+  "type": "object",
+  "properties": {
+    "version": {"const": 1},
+    "generator": {"type": "string"},
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "pattern": "^(doi|arxiv|t):\\S+$", "description": "稳定标识：doi:<doi> / arxiv:<id> / t:<sha256(题名归一)[:16]>；首次写入后不变"},
+          "doi": {"type": ["string", "null"], "pattern": "^10\\.[^A-Z\\s]+$"},
+          "arxiv_id": {"type": ["string", "null"]},
+          "title": {"type": "string", "minLength": 1},
+          "title_norm": {"type": "string", "minLength": 1},
+          "year": {"type": ["integer", "null"]},
+          "venue": {"type": ["string", "null"]},
+          "authors": {"type": "array", "items": {"type": "string"}},
+          "abstract": {"type": ["string", "null"]},
+          "oa_url": {"type": ["string", "null"]},
+          "license": {"type": ["string", "null"]},
+          "cited_by": {"type": ["integer", "null"], "minimum": 0},
+          "sources": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"enum": ["crossref", "arxiv", "openalex", "s2", "manual"]}
+          },
+          "queries": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "retrieved_on": {"$ref": "$defs.schema.json#/$defs/iso_date"},
+          "triage": {
+            "type": "object",
+            "description": "筛选结论（人或代理写，如实记 by）；search_literature 永不改它",
+            "properties": {
+              "decision": {"enum": ["include", "exclude", "pending"]},
+              "reason": {"type": "string"},
+              "by": {"type": "string", "minLength": 1},
+              "on": {"$ref": "$defs.schema.json#/$defs/iso_date"}
+            },
+            "required": ["decision", "reason", "by"],
+            "additionalProperties": false
+          },
+          "kb_key": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9_.-]+$", "description": "纳入后在 bib/kb/<kb_key>/ 建笔记"}
+        },
+        "required": ["id", "title", "title_norm", "sources", "queries", "retrieved_on"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "candidates"],
+  "additionalProperties": false
+}

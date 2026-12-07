@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/review_record.schema.json",
+  "title": "复核记录（台账/reviews/*.json）",
+  "type": "object",
+  "properties": {
+    "record_id": {
+      "type": "string"
+    },
+    "phase": {
+      "enum": [
+        "preflight",
+        "section",
+        "final",
+        "figure"
+      ]
+    },
+    "packet_fingerprint": {
+      "$ref": "$defs.schema.json#/$defs/sha256"
+    },
+    "criteria_version": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "call_failed"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "description": "形状按 phase 分（见 allOf 末条）：非图记录 = review_result.schema.json；图记录 = figure_review_result.schema.json（W9-2 起：问题带 severity）或 review_result.schema.json（W9-2 之前写下的旧图记录，问题没有 severity；只读兼容，不会再写出——--ingest 与 codex 后端都按 figure_review_result 校验；读时缺 severity 的问题按 block 算）"
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tokens": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "elapsed_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "when": {
+      "$ref": "$defs.schema.json#/$defs/iso_datetime"
+    },
+    "target_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "本记录覆盖的 item_id / 图名"
+    },
+    "status": {
+      "enum": [
+        "valid",
+        "superseded",
+        "invalidated"
+      ],
+      "description": "valid=可用；superseded=调用期间输入已变（§6B-12）；invalidated=事后指纹/判据变化"
+    },
+    "failure": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "timeout",
+            "rc_nonzero",
+            "no_output",
+            "schema_invalid",
+            "event_stream_truncated",
+            "auth_or_quota",
+            "image_missing",
+            "lock_busy"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "kind",
+        "attempts"
+      ],
+      "additionalProperties": false
+    },
+    "reviewer_reason_raw": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "复核方原报的 insufficient_evidence.reason；控制器核实证据包完整后改判为 insufficient_research_evidence 时保留原判（计划 §17-1）"
+    },
+    "reviewer": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "agent",
+            "codex"
+          ],
+          "description": "agent = 驱动 harness 的模型（运行期缺省，不指定基础模型）；codex = 历史记录或显式选择"
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "可选的自由文本（例如子代理标识）；不要求写模型名"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "criteria_version",
+    "outcome",
+    "packet_fingerprint",
+    "phase",
+    "record_id",
+    "status",
+    "target_ids",
+    "when"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "result",
+          "session_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "call_failed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "failure"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "figure"
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "figure_review_result.schema.json"
+              },
+              {
+                "$ref": "review_result.schema.json"
+              }
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "result": {
+            "$ref": "review_result.schema.json"
+          }
+        }
+      }
+    }
+  ]
+}

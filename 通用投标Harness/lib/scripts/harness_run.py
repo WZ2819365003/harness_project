@@ -47,7 +47,7 @@ STAGES: dict[str, dict] = {
                   "extract_docx_text", "parse_template", "extract_requirements",
                   "build_compliance_matrix", "fetch_reference",
                   "retrieve_format_reference", "slice_reference_to_md", "preprocess"],
-        "depends": ["inputs/*", "输入/*"],
+        "depends": ["inputs/*", "输入/*", "config/项目约束.补录.json"],
         "products": ["config/项目配置.json", "config/需求清单.md", "config/需求清单.json", "config/项目约束.json"],
         "gates": [("extract_constraints", [], False),
                   ("check_template_format", [], False)],
@@ -374,6 +374,8 @@ def retry_blocked(stage: str, m: dict) -> bool:
     # 脚本指纹变化只换来"再跑一次"（跑后记录新指纹，同指纹即再拦）；累计次数不清零，达硬上限一律拦。
     if stage not in RETRY_CAPPED or prev.get("result") != "FAIL":
         return False
+    if prev.get("fingerprint") and prev["fingerprint"] != _stage_fingerprint(stage):
+        return False  # 已补正材料，可以提交新的检查。
     n = int(prev.get("fail_streak", 0))
     return n >= RETRY_HARD_CAP or (n >= RETRY_CAP and _same_attempt(stage, prev))
 
@@ -382,7 +384,9 @@ def next_fail_streak(stage: str, m: dict, ok: bool) -> int:
     if ok:
         return 0
     prev = (m.get("stages") or {}).get(stage) or {}
-    # 累计计数：改脚本不清零，只有 PASS 清零
+    if prev.get("fingerprint") and prev["fingerprint"] != _stage_fingerprint(stage):
+        return 1
+    # 材料相同时保留累计计数。
     return (int(prev.get("fail_streak", 0)) if prev.get("result") == "FAIL" else 0) + 1
 
 
@@ -446,6 +450,8 @@ def run_stage(stage: str, final: bool, force: bool, reason: str = "") -> int:
             hard_fail = True
             continue
         print("\n".join(res.stdout.splitlines()[-6:]))
+        if res.returncode and res.stderr:
+            print("\n".join(res.stderr.splitlines()[-8:]), file=sys.stderr)
         results.append({"gate": script, "rc": res.returncode})
         if res.returncode != 0:
             hard_fail = True

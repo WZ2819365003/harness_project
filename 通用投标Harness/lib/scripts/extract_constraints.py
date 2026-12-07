@@ -331,9 +331,22 @@ def main() -> int:
             continue
         all_items += extract_from(p, spec_scoped=not spec_names or p.name in spec_names)
 
+    # 人工复核仅对同一来源、同一原文的低置信结果生效，来源变化须重新确认。
+    patch_path = DATA_ROOT / "config" / "项目约束.补录.json"
+    patch = {}
+    if patch_path.is_file():
+        try:
+            patch = json.loads(patch_path.read_text(encoding="utf-8"))
+            reviews = {(r["id"], r["quote"]) for r in patch.get("confirmed", [])}
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            print(f"❌ 补录格式错误：{exc}", file=sys.stderr)
+            return 2
+        for item in all_items:
+            if (item["id"], item["quote"]) in reviews and item["confidence"] == "low":
+                item["status"] = "confirmed"
     # 汇总
     by_cat: dict[str, int] = {}
-    low = [it for it in all_items if it["confidence"] == "low"]
+    low = [it for it in all_items if it["status"] != "confirmed"]
     for it in all_items:
         for c in it["category"]:
             by_cat[c] = by_cat.get(c, 0) + 1
@@ -365,10 +378,8 @@ def main() -> int:
                   f"（规范书多为 .md，extract 仅读 docx）。如确需清空用 --overwrite-empty。")
         else:
             # 合并项目级人工补录（config/项目约束.补录.json），避免重跑 S0 冲掉 schedule/metric 等确认项
-            patch_path = DATA_ROOT / "config" / "项目约束.补录.json"
-            if patch_path.exists():
+            if patch:
                 try:
-                    patch = json.loads(patch_path.read_text(encoding="utf-8")) or {}
                     extras = patch.get("constraints") or []
                     exist = {c.get("id") for c in all_items}
                     added = 0
@@ -384,7 +395,7 @@ def main() -> int:
                             for c in it.get("category", []):
                                 by_cat[c] = by_cat.get(c, 0) + 1
                         payload["constraints"] = all_items
-                        payload["summary"] = {"total": len(all_items), "by_category": by_cat, "需人工": len([it for it in all_items if it.get("confidence") == "low"])}
+                        payload["summary"] = {"total": len(all_items), "by_category": by_cat, "需人工": len([it for it in all_items if it.get("status") == "需人工"])}
                         payload["merged_patch"] = patch_path.name
                         print(f"📎 已合并 {patch_path.name}：+{added} 条 → 合计 {len(all_items)}")
                 except Exception as e:

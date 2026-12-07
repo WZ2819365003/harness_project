@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/experiments.schema.json",
+  "title": "实验登记 config/experiments.json（设计稿 §3.2）",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "experiments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "experiment_id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "forecast_origin": {
+            "type": "string",
+            "description": "预测起点（日期或说明）"
+          },
+          "information_set": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "available_at": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "source",
+                "available_at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "purpose": {
+            "enum": [
+              "selection",
+              "evaluation"
+            ]
+          },
+          "evaluation_pool_id": {
+            "type": "string"
+          },
+          "independent_test": {
+            "type": "boolean"
+          },
+          "baseline_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dataset_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "split_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "record_kind": {
+            "enum": [
+              "forecast",
+              "non_forecast_outcome"
+            ],
+            "default": "forecast",
+            "description": "W6：forecast = 在 forecast_origin 上做出的预测（缺省）；non_forecast_outcome = 竞赛结果等非预测记录（用了起点之后的信息），不查起点后信息，但其键不得支撑主张、正文只能在无主张锚的 outcome 段里报告。forecast_origin 一律写真实预测起点（同池一致，check_experiment_protocol 的 pool_origin_mismatch）。"
+          },
+          "why_not_forecast": {
+            "type": "string",
+            "minLength": 20,
+            "pattern": "^(?:\\s*\\S){20}",
+            "description": "W6：non_forecast_outcome 必填（≥ 20 个非空白字符）：为什么这不是起点上的预测（用了哪些起点之后的信息）。"
+          }
+        },
+        "required": [
+          "experiment_id",
+          "forecast_origin",
+          "information_set",
+          "purpose",
+          "evaluation_pool_id",
+          "independent_test",
+          "source"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "record_kind": {
+              "const": "non_forecast_outcome"
+            }
+          },
+          "required": [
+            "record_kind"
+          ]
+        },
+        "then": {
+          "required": [
+            "why_not_forecast"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "version",
+    "experiments"
+  ],
+  "additionalProperties": false
+}

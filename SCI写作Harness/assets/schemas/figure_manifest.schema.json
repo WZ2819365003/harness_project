@@ -1,0 +1,741 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/figure_manifest.schema.json",
+  "title": "图产物清单 figures/figure_manifest.json（figure_kit.save 写）",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "style_version": {
+      "type": "string"
+    },
+    "environment": {
+      "type": "object"
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "line",
+              "bar",
+              "heatmap",
+              "scatter",
+              "multi-panel",
+              "schematic",
+              "photo",
+              "spectrogram"
+            ]
+          },
+          "spec_sha256": {
+            "$ref": "$defs.schema.json#/$defs/sha256"
+          },
+          "data_files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "$ref": "$defs.schema.json#/$defs/sha256"
+                }
+              },
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "script": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "$ref": "$defs.schema.json#/$defs/sha256"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "style_version": {
+            "type": "string"
+          },
+          "font_family": {
+            "type": "string"
+          },
+          "base_font_pt": {
+            "type": "number"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "$ref": "$defs.schema.json#/$defs/sha256"
+                },
+                "width_in": {
+                  "type": "number"
+                },
+                "height_in": {
+                  "type": "number"
+                },
+                "format": {
+                  "enum": [
+                    "pdf",
+                    "png"
+                  ]
+                },
+                "dpi": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "width_in",
+                "height_in",
+                "format"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "linestyle": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "marker": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "hatch": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "role",
+                "color",
+                "linestyle",
+                "marker",
+                "hatch"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "overrides_applied": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "value": {},
+                "reason": {
+                  "type": "string",
+                  "minLength": 5
+                }
+              },
+              "required": [
+                "key",
+                "value",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "created_at": {
+            "$ref": "$defs.schema.json#/$defs/iso_datetime"
+          },
+          "plot_data": {
+            "type": "array",
+            "description": "控制器按规格 DSL 计算的预期绘图数据与实际绘图数据的绑定（§7-4）",
+            "items": {
+              "type": "object",
+              "properties": {
+                "series": {
+                  "type": "string"
+                },
+                "n_points": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sorted_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "missing_policy": {
+                  "enum": [
+                    "drop",
+                    "zero",
+                    "error",
+                    null
+                  ]
+                },
+                "x": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "number",
+                      "string"
+                    ]
+                  },
+                  "description": "实际绘出的 x（从 artist 提取）；期望值只以 expected_sha256 体现"
+                },
+                "y": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": "实际绘出的 y（从 artist 提取）"
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expected_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "actual_sha256": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "实际绘图数据的摘要；图像模型条目（W11，render=image_model，位图没有图元可提取）为 null"
+                }
+              },
+              "required": [
+                "series",
+                "n_points",
+                "sorted_by",
+                "missing_policy",
+                "x",
+                "y",
+                "unit",
+                "expected_sha256",
+                "actual_sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "enum": [
+                    "Line2D",
+                    "Rectangle",
+                    "Text",
+                    "PathCollection",
+                    "AxesImage",
+                    "PolyCollection"
+                  ]
+                },
+                "series": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "linewidth": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "fontsize": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "hatch": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "marker": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "linestyle": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "series",
+                "color",
+                "linewidth",
+                "fontsize",
+                "hatch",
+                "marker",
+                "linestyle"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "layers": {
+            "type": "object",
+            "properties": {
+              "raster_allowed": {
+                "type": "boolean"
+              },
+              "raster_objects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "text_objects": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "期望可提取的文字字符数（来自图中 Text 对象，去掉 $…$ 数学）；check_figure_style 与 pdfplumber 提取数比对（2C 裁决 3）"
+              }
+            },
+            "required": [
+              "raster_allowed",
+              "raster_objects",
+              "text_objects"
+            ],
+            "additionalProperties": false
+          },
+          "placeholder": {
+            "type": "boolean",
+            "description": "占位图模式（Codex 无额度时，先用规格生成同尺寸占位图编进审阅稿；true 时 check_figure_style 记 gap figure_placeholder:<name>，不做 plot_data/风格判定）"
+          },
+          "placeholder_prompt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "占位图内印出的绘图提示词（任务书该图的行），供 Codex 额度恢复后 draw_figures --go 使用"
+          },
+          "schematic": {
+            "type": "object",
+            "description": "示意图（kind: schematic）的文字记录（W7，契约 1.1 C-11）：save() 按 gid 记每个实际绘制的文字；resolved = 出图时的占位替换映射。check_figure_style 按 gid 逐个核（schematic_text_mismatch / schematic_text_hidden）",
+            "properties": {
+              "texts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "gid": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "#RRGGBB；有效不透明度 < 1 时 #RRGGBBAA"
+                    },
+                    "size_pt": {
+                      "type": "number"
+                    },
+                    "bbox_in": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "description": "[x0, y0, x1, y1]，英寸，画幅左下为原点"
+                    }
+                  },
+                  "required": [
+                    "gid",
+                    "text",
+                    "color",
+                    "size_pt",
+                    "bbox_in"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "resolved": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "texts",
+              "resolved"
+            ],
+            "additionalProperties": false
+          },
+          "layout": {
+            "type": "object",
+            "description": "版式 lint 结果（W9-1，figure_kit.lint）：save() 在 Agg 渲染后按显示坐标跑五条规则，findings = 未放行，allowed = 按规格 layout_allow 放行（带理由）；rules = 这次跑过的规则。check_figure_style 没有活图、不重跑：非占位条目缺本块、rules 不全、findings 非空、allowed 的依据不在当前规格 → layout_lint_failed",
+            "properties": {
+              "rules": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "text_outside_canvas",
+                    "text_overlap",
+                    "legend_over_data",
+                    "text_over_line",
+                    "ticklabel_overlap"
+                  ]
+                }
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rule": {
+                      "enum": [
+                        "text_outside_canvas",
+                        "text_overlap",
+                        "legend_over_data",
+                        "text_over_line",
+                        "ticklabel_overlap"
+                      ]
+                    },
+                    "artists": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "相关图元：gid 或种类 + 文字（如 ref:spring、xtick \"0.5\"、legend）"
+                    },
+                    "texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "相关文字原文（空白归一）；允许清单 text_contains 按它匹配"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "artists",
+                    "texts",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "allowed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rule": {
+                      "enum": [
+                        "text_outside_canvas",
+                        "text_overlap",
+                        "legend_over_data",
+                        "text_over_line",
+                        "ticklabel_overlap"
+                      ]
+                    },
+                    "artists": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "相关图元：gid 或种类 + 文字（如 ref:spring、xtick \"0.5\"、legend）"
+                    },
+                    "texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "相关文字原文（空白归一）；允许清单 text_contains 按它匹配"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 5,
+                      "description": "放行理由（规格 layout_allow[].reason）"
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "artists",
+                    "texts",
+                    "message",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "rules",
+              "findings",
+              "allowed"
+            ],
+            "additionalProperties": false
+          },
+          "render": {
+            "enum": [
+              "script",
+              "image_model"
+            ],
+            "description": "出图方式（W11）：缺省 = script（Codex 写脚本、控制器复现）；image_model = Codex 内置 image_gen 出位图、控制器包成 PDF（契约「图像模型模式」节）。check_figure_style 对 image_model 条目跳过矢量 / 字体 / 实测绘图数据 / lint，改核 sha、栏宽、有效分辨率并记缺口 figure_image_model:<name>"
+          },
+          "image_model": {
+            "type": "object",
+            "description": "图像模型出图记录（W11，draw_figures 写）：产物与提示词摘要、Codex 调用、像素与有效分辨率；reproducible 恒为 false（位图没有可重跑的脚本，绑定靠 sha）；selfcheck = Codex 最终消息里的自检行（只记自报，不采信）",
+            "properties": {
+              "png_sha256": {
+                "$ref": "$defs.schema.json#/$defs/sha256"
+              },
+              "pdf_sha256": {
+                "$ref": "$defs.schema.json#/$defs/sha256"
+              },
+              "prompt_sha256": {
+                "$ref": "$defs.schema.json#/$defs/sha256"
+              },
+              "prompt_path": {
+                "type": "string"
+              },
+              "codex_call_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "codex_session_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "png_px": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "print_width_in": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "effective_dpi": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "reproducible": {
+                "const": false
+              },
+              "selfcheck": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "png_sha256",
+              "pdf_sha256",
+              "prompt_sha256",
+              "prompt_path",
+              "codex_call_id",
+              "png_px",
+              "print_width_in",
+              "effective_dpi",
+              "reproducible"
+            ],
+            "additionalProperties": false
+          },
+          "accepted_with_issues": {
+            "const": true,
+            "description": "（W12）figure_ship_policy=ship_with_issues 下 draw_figures --accept-best 把存档尝试（figures/attempts/<name>/attempt_<k>.png）带着已知问题装进稿件；只在 render=image_model 条目上；决定与理由记在 figures/accepted_with_issues.json。check_figure_style 记缺口 figure_known_issues:<name>（strict 下 block）"
+          },
+          "accepted_attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "（W12）采用的存档尝试序号 k（figures/selfcheck_history.json 里该图第 k 条）"
+          },
+          "accepted_score": {
+            "type": "number",
+            "minimum": 0,
+            "description": "（W12）该尝试的自动评分：text_verbatim=yes +1、values ∈ {ok, n/a} +1、edges k/N 加 k/N（n/a 记 1）；满分 3"
+          }
+        },
+        "required": [
+          "artists",
+          "base_font_pt",
+          "created_at",
+          "data_files",
+          "font_family",
+          "kind",
+          "layers",
+          "name",
+          "outputs",
+          "overrides_applied",
+          "plot_data",
+          "script",
+          "series",
+          "spec_sha256",
+          "style_version"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "render": {
+                  "const": "image_model"
+                }
+              },
+              "required": [
+                "render"
+              ]
+            },
+            "then": {
+              "required": [
+                "image_model"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "image_model"
+              ]
+            },
+            "then": {
+              "properties": {
+                "render": {
+                  "const": "image_model"
+                }
+              },
+              "required": [
+                "render"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "accepted_with_issues"
+              ]
+            },
+            "then": {
+              "required": [
+                "render",
+                "image_model",
+                "accepted_attempt",
+                "accepted_score"
+              ],
+              "properties": {
+                "render": {
+                  "const": "image_model"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "anyOf": [
+                {
+                  "required": [
+                    "accepted_attempt"
+                  ]
+                },
+                {
+                  "required": [
+                    "accepted_score"
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "required": [
+                "accepted_with_issues"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "style_version",
+    "figures"
+  ],
+  "additionalProperties": false
+}

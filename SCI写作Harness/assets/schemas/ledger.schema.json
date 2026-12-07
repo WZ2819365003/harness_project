@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/ledger.schema.json",
+  "title": "证据台账 evidence/ledger.json（计划 §3.4 输出 / 设计稿 §3.2）",
+  "description": "build_ledger.py 的产物：ledger_spec 的每条 + raw_value（Decimal 字符串）+ source.sha256 + source.original_repr + status + computed_by + verification_records（含自动写入的 computation 记录）。字段清单复用 ledger_spec 的片段，不另抄一份。",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generated_at": {
+      "$ref": "$defs.schema.json#/$defs/iso_datetime"
+    },
+    "spec_sha256": {
+      "$ref": "$defs.schema.json#/$defs/sha256",
+      "description": "生成时 ledger_spec.json 的内容摘要；与当前 spec 不一致 → check_ledger block ledger_out_of_date。"
+    },
+    "harness_version": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "entries"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "output_properties": {
+      "properties": {
+        "raw_value": {
+          "$ref": "$defs.schema.json#/$defs/decimal_string",
+          "description": "规范值，只存这一份。JSON number 一律不用（float 丢精度）。"
+        },
+        "computed_by": {
+          "type": "object",
+          "description": "派生条目的计算留痕；来源层条目可省或写 {\"fn\": \"source\"}。",
+          "properties": {
+            "fn": {
+              "type": "string",
+              "minLength": 1
+            },
+            "upstream": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "at": {
+              "$ref": "$defs.schema.json#/$defs/iso_datetime"
+            },
+            "harness_version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "fn"
+          ],
+          "additionalProperties": false
+        },
+        "exact_value": {
+          "$ref": "$defs.schema.json#/$defs/decimal_string",
+          "description": "未量化的 Decimal 字符串：来源条目 = original_repr 归一化；计算条目 = 全精度结果。派生计算与 check_ledger 重算一律用它（计划 §7-5）。"
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "ledger_spec.schema.json#/$defs/entry_properties"
+        },
+        {
+          "$ref": "ledger_spec.schema.json#/$defs/entry_kind_rules"
+        },
+        {
+          "$ref": "#/$defs/output_properties"
+        },
+        {
+          "description": "numeric 条目在输出里必须有 raw_value；来源层条目必须已补上 sha256 与 original_repr。",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "numeric"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "raw_value",
+              "exact_value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "required": [
+                  "path",
+                  "sha256"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "selector"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "original_repr"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "required": [
+        "key",
+        "kind",
+        "status"
+      ],
+      "dependentRequired": {
+        "quarantine_reason": [
+          "status"
+        ],
+        "baseline_id": [
+          "better"
+        ]
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

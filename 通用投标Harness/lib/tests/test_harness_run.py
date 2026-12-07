@@ -337,3 +337,10 @@ def test_code_change_during_gate_run_cannot_be_recorded_as_pass(tmp_path, monkey
     record = H.load_manifest()["stages"]["s0"]
     assert record["result"] == "FAIL"
     assert any("代码" in message for message in record["infra_fail"])
+
+
+def test_s0_can_be_retried_after_the_operator_corrects_the_inputs(monkeypatch):
+    monkeypatch.setattr(H, "_stage_fingerprint", lambda stage: "corrected")
+    record = {"stages": {"s0": {"result": "FAIL", "fail_streak": 4, "fingerprint": "previous"}}}
+    assert not H.retry_blocked("s0", record)
+    assert H.next_fail_streak("s0", record, False) == 1

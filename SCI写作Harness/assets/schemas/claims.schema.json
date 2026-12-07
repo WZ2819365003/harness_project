@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/claims.schema.json",
+  "title": "主张表 config/claims.json（设计稿 §3.1）",
+  "description": "只含声明内容，S2.5 后按内容哈希冻结（config/claims.lock.json）。落点索引由 runner 写 build/claim_locations.json，不在这里。check_scoping 只验结构，不查证据外键。",
+  "type": "object",
+  "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "note": {"type": "string"}
+  },
+  "required": ["claims"],
+  "additionalProperties": false,
+
+  "$defs": {
+    "claims_lock": {
+      "type": "object",
+      "description": "config/claims.lock.json：S2.5 PASS 时由 build_claim_lock.py 写的冻结副本 + 内容摘要。改一字 → S2.5 及下游 STALE，且 check_research_readiness 判 block claims_changed_after_freeze（双保险，用例 18）。",
+      "properties": {
+        "sha256": {"$ref": "$defs.schema.json#/$defs/sha256"},
+        "frozen_at": {"$ref": "$defs.schema.json#/$defs/iso_datetime"},
+        "frozen_by": {"type": "string"},
+        "claims": {"$ref": "#", "description": "claims.json 的逐字副本。"},
+        "note": {"type": "string"}
+      },
+      "required": ["sha256", "frozen_at", "claims"],
+      "additionalProperties": false
+    },
+
+    "claim": {
+      "type": "object",
+      "properties": {
+        "claim_id": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_.-]+$"},
+        "claim_type": {
+          "type": "string",
+          "enum": ["method", "empirical_finding", "theory", "resource"]
+        },
+        "statement": {"type": "string", "minLength": 1},
+        "closest_work": {
+          "type": "array",
+          "description": "最接近的已有工作：bib 键 + 原文定位。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "bib_key": {"type": "string", "minLength": 1},
+              "locator": {"type": "string", "description": "页/节/句级定位"},
+              "note": {"type": "string"}
+            },
+            "required": ["bib_key"],
+            "additionalProperties": false
+          }
+        },
+        "substantive_difference": {"type": "string"},
+        "supporting_evidence": {
+          "type": "array",
+          "description": "证据键（evidence/ledger.json 的 key）。候选阶段可为空数组，S2.5 起为空 → block claim_without_evidence。",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "allowed_carriers": {
+          "type": "array",
+          "description": "由 claim_type 派生：method→表/图/算法；theory→推导/证明；empirical_finding→表/图；resource→资源说明。缺省时由 check_* 按 claim_type 填。",
+          "items": {
+            "type": "string",
+            "enum": ["table", "figure", "algorithm", "derivation", "proof", "resource_description"]
+          }
+        },
+        "required_verification_scopes": {
+          "type": "array",
+          "description": "由主张适用范围派生：只陈述已观察样本 → {source, computation}；陈述真实预测场景/未见数据的性能 → 另需 {generalization}。",
+          "items": {"$ref": "$defs.schema.json#/$defs/verification_scope"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "scope_and_limitations": {"type": "array", "items": {"type": "string"}},
+        "note": {"type": "string"}
+      },
+      "required": ["claim_id", "claim_type", "statement", "supporting_evidence", "required_verification_scopes"],
+      "additionalProperties": false
+    }
+  }
+}

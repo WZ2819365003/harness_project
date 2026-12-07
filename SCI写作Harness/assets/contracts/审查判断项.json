@@ -1,0 +1,231 @@
+{
+  "version": "1.0",
+  "final_groups": {
+    "G1_方法与理论": [
+      "J1",
+      "J8"
+    ],
+    "G2_结果与解释": [
+      "J2",
+      "J7",
+      "J5"
+    ],
+    "G3_定位与引用": [
+      "J3",
+      "J9",
+      "J10"
+    ],
+    "G4_全稿一致性": [
+      "J4",
+      "J6"
+    ]
+  },
+  "items": [
+    {
+      "item_id": "J1",
+      "name": "方法可复现",
+      "phases": [
+        "preflight",
+        "section",
+        "final"
+      ],
+      "prompt_zh": "判断同行只凭证据包能否复现方法与实验。逐条核对，不凭通读印象：\n1) 数据：来源、时间范围、划分（训练/验证/测试或滚动预测原点）是否写清；实验协议里每个实验的 forecast_origin 与 information_set（每项 available_at）是否齐全，有没有 available_at 晚于 forecast_origin 的信息泄露。\n2) 目标与特征：目标变换（如对数比、参考基线）、特征构造、缺失值处理是否在方法事实表中登记；关键超参是否给了取值并有实现定位（文件 + sha256）。\n3) 评估协议：同一评估池（evaluation_pool_id）是否既用于选模/调参（purpose=selection）又被标为独立测试（independent_test=true）；基线（baseline_id）能否追溯到已登记的实验。\n4) 主张依赖的每个实验与指标，是否都能在实验协议与方法事实里找到对应项；找不到的逐条报出（写明主张 id 与缺什么）。\n5) 有正文时（section / final）：正文写的步骤、参数、数据范围是否与方法事实、实验协议一致；正文出现未登记的步骤或参数也要报。\n只报影响复现或结论可信度的缺口，措辞问题不报。",
+      "required_inputs_by_phase": {
+        "preflight": [
+          "method_facts",
+          "experiments",
+          "claims"
+        ],
+        "section": [
+          "method_facts",
+          "experiments",
+          "claims",
+          "sections"
+        ],
+        "final": [
+          "method_facts",
+          "experiments",
+          "claims",
+          "sections"
+        ]
+      }
+    },
+    {
+      "item_id": "J2",
+      "name": "结论被数据支撑",
+      "phases": [
+        "section",
+        "final"
+      ],
+      "prompt_zh": "逐句硬核对本节（终审时为全稿）的每一个结论句，不要凭通读印象：\n1) 找出每个带数值、方向或比较的句子（提升 / 降低 / 最好 / 显著 / 稳定），回到断言锁定表与证据台账核对：证据键存在，数值、单位、方向（台账 better 字段）与句子一致；方向相反、数值对不上、百分比与百分点混用的逐条报出。\n2) 定性结论（机制解释、原因归因、适用范围）是否有证据支撑；证据只显示相关、正文却写成因果，或只是推测却写成结论的，报出并建议改为有限定的表述。\n3) 结论的适用范围不得超出证据的样本与设置（数据集、时间段、地区、指标）。\n4) 图的结论句是否与图表规格里声明的数据与系列一致。\n5) 用 pending 或 quarantined 证据下确定性结论的，报出。",
+      "required_inputs_by_phase": {
+        "section": [
+          "ledger",
+          "assertions_lock",
+          "sections",
+          "figure_spec"
+        ],
+        "final": [
+          "ledger",
+          "assertions_lock",
+          "sections",
+          "figure_spec"
+        ]
+      }
+    },
+    {
+      "item_id": "J3",
+      "name": "与相关工作差别实质",
+      "phases": [
+        "preflight",
+        "final"
+      ],
+      "prompt_zh": "判断主张的新意在最接近的已有工作面前是否站得住：\n1) 定位表（positioning.md）每一行的「与我们的区别」写的是不是具体差异（数据或信息集、方法步骤、指标口径、实验设置上真实的不同），还是「更好 / 更先进 / 首次」这类标签；标签式的逐行报出。\n2) 区别是否正对主张表里的 substantive_difference 与 closest_work；答非所问（区别讲 A、主张靠 B）的报出。\n3) 每条比较性论断（优于 / 不同于 / 首次 / 唯一）是否有文献核验记录支撑：对应条目身份为 verified 且有 claims_supported 定位；身份未核验、冲突或没有支持性记录的，不能作为定位依据。\n4) 主张的新意是否已被某项最接近工作覆盖（同数据、同方法、同指标）；覆盖了就判 needs_fix，并建议收缩主张。\n5) 缺定位表或文献核验记录 → insufficient_evidence(missing_inputs)。",
+      "required_inputs_by_phase": {
+        "preflight": [
+          "claims",
+          "positioning",
+          "bib_verification"
+        ],
+        "final": [
+          "claims",
+          "positioning",
+          "bib_verification"
+        ]
+      }
+    },
+    {
+      "item_id": "J4",
+      "name": "符号与术语一致",
+      "phases": [
+        "final"
+      ],
+      "prompt_zh": "全稿核对符号与术语是否一致（终审）：\n1) 符号表里每个符号在正文首次出现处（或之前）有定义；同一符号全文只有一个含义，同一个量全文只用一个符号（下标、上标、大小写、粗斜体不漂移）。\n2) 正文出现、符号表没登记的符号，逐个报出（写明节与行）。\n3) 术语同义漂移（如 reference baseline / anchor curve / aligned baseline 混指同一对象）；缩写先用后定义，或摘要与正文两个展开域里有一处缺定义的，报出。\n4) 单位与量纲前后一致（MW 与 kW、分与 %）。\n只报会让读者读岔的不一致；排版风格上的差异不报。",
+      "required_inputs_by_phase": {
+        "final": [
+          "symbols",
+          "sections"
+        ]
+      }
+    },
+    {
+      "item_id": "J5",
+      "name": "无过度主张",
+      "phases": [
+        "section",
+        "final"
+      ],
+      "prompt_zh": "判断措辞强度是否与证据强度相称（与 J2 的分工：J2 核「说得对不对」，J5 核「说得是否过头」）：\n1) 逐句找强措辞：optimal / best / real-time / robust / generalize / significant / state-of-the-art / novel / first / always / guarantee 等。每个都要有对应的验证——最优要有证明或穷举对照，实时要有时延测量，鲁棒要有扰动实验，泛化要有未见数据评估且台账里有 generalization 核验记录，显著要有统计检验与口径；没有的逐条报出。\n2) 对照主张表每条主张的 statement 与 scope_and_limitations：正文是否把措辞放大到了主张之外。\n3) 证据只到 pending、只有单次运行或单一数据集，却写成普遍结论的，报出。\n4) 修正建议写成可以直接替换的收缩措辞（如把 generalizes 改为 on the evaluated city-level data）。",
+      "required_inputs_by_phase": {
+        "section": [
+          "claims",
+          "ledger",
+          "experiments",
+          "sections"
+        ],
+        "final": [
+          "claims",
+          "ledger",
+          "experiments",
+          "sections"
+        ]
+      }
+    },
+    {
+      "item_id": "J6",
+      "name": "图文一致",
+      "phases": [
+        "final"
+      ],
+      "prompt_zh": "核对正文对每张图的描述与图本身一致（依据图表规格与图表清单里的数据、系列与编码，不需要看图片像素）：\n1) 正文引用的每个 Fig. 编号都能在图表规格与清单里找到；每张规划的图在正文里至少被引用一次，且先引后现。\n2) 正文对图的描述（趋势、排序、峰值位置、数值、哪条线或哪组柱代表哪个方法、颜色与线型的指代）与清单里的系列、plot_data、编码一致；说「红线」而清单里该系列不是红色、说「最高」而数据并非最高的，报出。\n3) 图的结论句是否被图的数据支持（口径同 J2）；图里有正文没提到的关键现象（如某系列反常）也要指出。\n4) 图题与正文对同一张图的称呼一致。",
+      "required_inputs_by_phase": {
+        "final": [
+          "figure_spec",
+          "figure_manifest",
+          "sections"
+        ]
+      }
+    },
+    {
+      "item_id": "J7",
+      "name": "统计口径正确",
+      "phases": [
+        "section",
+        "final"
+      ],
+      "prompt_zh": "核对每个指标与统计量的口径是否正确、前后一致：\n1) 指标定义与计算：MAPE / RMSE / 得分等的公式、单位、归一方式与方法事实一致；相对变化与绝对差、百分比与百分点不混用。\n2) 汇总方式：跨折、跨地区、跨时段的平均方式（宏平均或微平均、加权依据）写清且前后一致。\n3) 不确定性：误差条或区间的含义（标准差 / 标准误 / 置信区间）、样本量 n、重复次数写清；只有单次运行不得声称稳定或显著。\n4) 比较公平：对比双方是否同数据、同信息集、同预测原点、同指标口径（对照实验协议里的 baseline_id 与 evaluation_pool_id）；离线读数与平台读数不得混为一谈。\n5) 显著性：写了「显著」就必须有检验名称、统计量或 p 值，以及多重比较的处理。\n不一致或无法核对的逐条报出，并写明正确口径。",
+      "required_inputs_by_phase": {
+        "section": [
+          "ledger",
+          "method_facts",
+          "experiments",
+          "sections"
+        ],
+        "final": [
+          "ledger",
+          "method_facts",
+          "experiments",
+          "sections"
+        ]
+      }
+    },
+    {
+      "item_id": "J8",
+      "name": "公式与理论主张",
+      "phases": [
+        "preflight",
+        "final"
+      ],
+      "prompt_zh": "逐条核对方法事实表与主张表里的公式、理论性质与推导结论（如梯度有界、闭式最优解、无偏或一致、单调、收敛），不接受「显然」「易证」：\n1) 写出每条理论主张成立所需的全部假设（分布、定义域、正值性、独立性、光滑性），检查这些假设是否被显式声明、是否与数据的实际情况相符。\n2) 自己动手推一遍，写出关键步骤；在边界情形下（取值趋于 0 或无穷、方差很大、样本很少）检验结论是否仍成立；能构造反例就写出反例。\n3) 闭式解或最优值：核对一阶与二阶条件、常数项与符号，核对期望与对数、指数的交换是否合法（如把 E[log X] 与 log E[X] 混用）。\n4) 符号与符号表一致，同一符号只有一个含义。\n5) 结论：推导不成立或依赖未声明的假设 → needs_fix，并给出最小修正（补假设、收缩为经验陈述，或删去该理论主张）；证据包里没有推导或符号定义、无法判断 → insufficient_evidence(missing_inputs)。",
+      "required_inputs_by_phase": {
+        "preflight": [
+          "method_facts",
+          "symbols",
+          "claims"
+        ],
+        "final": [
+          "method_facts",
+          "symbols",
+          "claims"
+        ]
+      }
+    },
+    {
+      "item_id": "J9",
+      "name": "引用忠实",
+      "phases": [
+        "section",
+        "final"
+      ],
+      "prompt_zh": "核对每处引用是否忠实于被引文献（只依据证据包里的文献核验记录，不凭记忆补全文献内容）：\n1) 候选论断清单（citation_candidates）里每一条带 \\cite 的句子：被引条目身份是否 verified，是否有 claims_supported 记录，记录里的论断摘要与定位（页 / 节 / 原文摘录）是否真的支持该句的说法；支持不了、断章取义、把 A 文献的结论安到 B 文献上的，报出。超出题名的归属（被引文献做了什么、用了什么数据、得出什么结论）必须与证据包里该键的存档摘要或知识库笔记相符；只有题名可依的引用，只能承载题名本身说出的内容。\n2) 比较性句子（outperform / unlike / lacks / first / only / better than 等）即使没带 [bib:key] 标记，也按必查论断处理：有支持记录可判 pass，没有就判 needs_fix。\n3) 只作背景的引用（如「该方法已被广泛研究 \\cite{…}」）只需核身份已核验。\n4) 被引条目身份为 unverified 或 conflict 却用来支撑关键论断的，报出。\n5) 缺文献核验记录或候选论断清单 → insufficient_evidence(missing_inputs)。",
+      "required_inputs_by_phase": {
+        "final": [
+          "bib",
+          "bib_verification",
+          "sections"
+        ],
+        "section": [
+          "bib",
+          "bib_verification",
+          "sections",
+          "citation_candidates"
+        ]
+      }
+    },
+    {
+      "item_id": "J10",
+      "name": "复用与引注",
+      "phases": [
+        "final"
+      ],
+      "prompt_zh": "判断文字与内容的复用是否规范（输入：复用来源登记与近似重叠报告）：\n1) 重叠报告里每个超过阈值的片段：来源是否在 reuse_sources 登记；已登记来源（如作者自己的技术报告）是否在正文相应位置注明或引用，是否符合目标期刊对自我复用的要求。\n2) 与未登记来源高度重叠的片段 → needs_fix，写明片段位置与来源，建议改写或补引。\n3) 方法描述、图表、数据的复用同样算复用，需要注明出处或许可。\n4) 缺复用来源登记或重叠报告 → insufficient_evidence(missing_inputs)（本项的必需输入，不可省略）。",
+      "required_inputs_by_phase": {
+        "final": [
+          "sections",
+          "reuse_sources",
+          "near_duplicate_report"
+        ]
+      }
+    }
+  ]
+}

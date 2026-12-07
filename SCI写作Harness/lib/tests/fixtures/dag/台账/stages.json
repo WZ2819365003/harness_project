@@ -275,7 +275,7 @@
   "S6": {
     "review": {
       "status": "PASS",
-      "fingerprint": "682afd8758dab714e17b173edddd803096911276b610244d49dbca71154bca93",
+      "fingerprint": "24ee34ff47af6fc2acf9850f166b525a0facaf1af2dcecf78e9628c2fb8ec27d",
       "updated_at": "2026-09-23T00:00:00",
       "forced": null,
       "summary": {
@@ -291,7 +291,7 @@
     },
     "submission": {
       "status": "PASS",
-      "fingerprint": "9655d9433c3afc04f1501ba5bea44431bdc94a715ece57c88c775aadec3dc3cc",
+      "fingerprint": "55f83862c3e0d5f743c893df1747e5560b924d0aa5e54f8f13804f5268e1f58c",
       "updated_at": "2026-09-23T00:00:00",
       "forced": null,
       "summary": {
@@ -309,7 +309,7 @@
   "S7": {
     "review": {
       "status": "PASS",
-      "fingerprint": "762f622250c2727484eca03b131778e1b77ae658468d8f1b551fc9261170355a",
+      "fingerprint": "19124d4f60c28d49ed90440c3fc4923fec587222b99ec731ff5b749dd89b09b1",
       "updated_at": "2026-09-23T00:00:00",
       "forced": null,
       "summary": {
@@ -325,7 +325,7 @@
     },
     "submission": {
       "status": "PASS",
-      "fingerprint": "bc57c59322c4b4d31823f93a2dbbc91f80a636ddecdf9216f2ca53c85a8552a2",
+      "fingerprint": "877676485acfea69215489b036eeec4ce6a9e82557392cf7255b450bb61dc77f",
       "updated_at": "2026-09-23T00:00:00",
       "forced": null,
       "summary": {
@@ -343,7 +343,7 @@
   "S8": {
     "review": {
       "status": "PASS",
-      "fingerprint": "89449e1ed466212ee85f15c5440868715833ee44c9fa069c0243cd6e1c484c41",
+      "fingerprint": "a848af059ff4e35166507bb0efb315beff7ff0476e26598ca1f4d6fcc1b7626f",
       "updated_at": "2026-09-23T00:00:00",
       "forced": null,
       "summary": {
@@ -359,7 +359,7 @@
     },
     "submission": {
       "status": "PASS",
-      "fingerprint": "5286d2fe2e6f40fc0a0cb4df912ac08d2a2f192dfff83dc5effafcce4f1b02b1",
+      "fingerprint": "4b6b20fb955ad7179837307e8041bbefe8396b069b8c9fcc6b491e51f66150ca",
       "updated_at": "2026-09-23T00:00:00",
       "forced": null,
       "summary": {

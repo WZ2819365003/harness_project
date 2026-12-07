@@ -6,7 +6,7 @@
   "scripts": {
     "test": "python3 -m pytest lib/tests -q",
     "test:unittest": "PYTHONPATH=lib/scripts python3 -m unittest discover -s lib/tests",
-    "start": "python3 lib/scripts/harness_start.py --write-project",
+    "start": "python3 lib/scripts/harness_start.py",
     "preprocess": "python3 lib/scripts/preprocess_inputs.py",
     "init": "python3 lib/scripts/init_from_inputs.py",
     "init:sg": "python3 lib/scripts/init_from_inputs.py --grid 南网",

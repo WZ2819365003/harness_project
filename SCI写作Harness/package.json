@@ -1,6 +1,6 @@
 {
   "name": "sci-writing-harness",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SCI 写作 Harness —— 把已完成的研究变成可投 IEEE Transactions 类期刊的英文论文；证据台账是事实防火墙，两级交付（审阅稿/投稿包）由 --target 区分",
   "private": true,
   "scripts": {

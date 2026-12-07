@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/kb_meta.schema.json",
+  "title": "知识库条目来源记录 bib/kb/<key>/meta.json（W10-B · S1_5）",
+  "description": "每条知识库一份：从哪取的、什么许可、哪天取的、存下的每个文件的 sha256、全文能不能存及依据。notes.md 是笔记（由驱动模型写），不登记 sha256；abstract.txt / fulltext.txt 等取回的原文必须登记。",
+  "type": "object",
+  "properties": {
+    "version": {"const": 1},
+    "key": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+    "doi": {"type": ["string", "null"]},
+    "arxiv_id": {"type": ["string", "null"]},
+    "title": {"type": "string", "minLength": 1},
+    "year": {"type": ["integer", "null"]},
+    "venue": {"type": ["string", "null"]},
+    "source_url": {"type": "string", "minLength": 1, "description": "取回摘要/全文的页面或接口 URL；用户自备材料写 file:<项目内路径>"},
+    "license": {"type": ["string", "null"], "description": "许可 URL 或名称（CC BY 4.0 / 出版社 TDM / unknown …）；null 视同 unknown"},
+    "retrieved_on": {"$ref": "$defs.schema.json#/$defs/iso_date"},
+    "retrieved_by": {"type": "string"},
+    "stored_files": {
+      "type": "object",
+      "description": "文件名 → sha256（只登记取回的原文：abstract.txt、fulltext.txt 等；不含 meta.json 与 notes.md）",
+      "propertyNames": {"pattern": "^[A-Za-z0-9_.-]+$"},
+      "additionalProperties": {"$ref": "$defs.schema.json#/$defs/sha256"}
+    },
+    "fulltext_allowed": {"type": "boolean"},
+    "fulltext_basis": {
+      "type": "object",
+      "properties": {
+        "kind": {"enum": ["open_license", "user_supplied", "not_allowed"]},
+        "detail": {"type": "string"}
+      },
+      "required": ["kind", "detail"],
+      "additionalProperties": false
+    },
+    "candidate_id": {"type": ["string", "null"]},
+    "note": {"type": "string"}
+  },
+  "required": ["version", "key", "doi", "title", "source_url", "license", "retrieved_on", "stored_files",
+               "fulltext_allowed", "fulltext_basis"],
+  "additionalProperties": false
+}

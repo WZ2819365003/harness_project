@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/stages.v2.schema.json",
+  "title": "阶段状态 v2：每阶段 review / submission 两个独立槽（设计稿 §1.1；切片 2 §3A A1）",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 2
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "review": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "PENDING",
+              "PASS",
+              "FAIL",
+              "SKIPPED",
+              "STALE"
+            ]
+          },
+          "fingerprint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "forced": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "at"
+            ],
+            "additionalProperties": false
+          },
+          "summary": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "target": {
+                "enum": [
+                  "review",
+                  "submission"
+                ]
+              },
+              "block": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gap": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "warn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "eligible": {
+                "type": "boolean"
+              },
+              "gap_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "warn_rules": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "target",
+              "block",
+              "gap",
+              "warn",
+              "eligible",
+              "gap_ids",
+              "warn_rules"
+            ],
+            "additionalProperties": false
+          },
+          "stale_reason": {
+            "type": "string"
+          },
+          "migrated_from_v1": {
+            "type": "boolean"
+          },
+          "rule_inputs_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "规则输入摘要（§6A-2）"
+          }
+        },
+        "required": [
+          "status",
+          "fingerprint",
+          "updated_at",
+          "forced",
+          "summary"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "PASS"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fingerprint": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "const": "review"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "submission": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "PENDING",
+              "PASS",
+              "FAIL",
+              "SKIPPED",
+              "STALE"
+            ]
+          },
+          "fingerprint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "forced": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "at"
+            ],
+            "additionalProperties": false
+          },
+          "summary": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "target": {
+                "enum": [
+                  "review",
+                  "submission"
+                ]
+              },
+              "block": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gap": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "warn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "eligible": {
+                "type": "boolean"
+              },
+              "gap_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "warn_rules": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "target",
+              "block",
+              "gap",
+              "warn",
+              "eligible",
+              "gap_ids",
+              "warn_rules"
+            ],
+            "additionalProperties": false
+          },
+          "stale_reason": {
+            "type": "string"
+          },
+          "migrated_from_v1": {
+            "type": "boolean"
+          },
+          "rule_inputs_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "规则输入摘要（§6A-2）"
+          }
+        },
+        "required": [
+          "status",
+          "fingerprint",
+          "updated_at",
+          "forced",
+          "summary"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "PASS"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fingerprint": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "const": "submission"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "required": [
+      "review",
+      "submission"
+    ],
+    "additionalProperties": false
+  }
+}

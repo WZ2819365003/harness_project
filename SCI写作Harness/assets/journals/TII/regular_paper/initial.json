@@ -1,0 +1,22 @@
+{
+  "journal": "TII",
+  "article_type": "regular_paper",
+  "stage": "initial",
+  "template": "IEEEtran",
+  "calibrated": false,
+  "source_url": null,
+  "verified_on": null,
+  "page_limit": null,
+  "abstract_word_limit": null,
+  "index_terms": null,
+  "anonymous": null,
+  "column_width_in": 3.5,
+  "double_column_width_in": 7.16,
+  "figure_font_family": "serif",
+  "axes_frame": "open",
+  "word_style": "assets/word_styles/ieee_transactions.json",
+  "note": "公开演示用双栏模板。投稿限制、匿名要求与版心尺寸须由作者按投稿时有效的指南独立校准。",
+  "figure_count_min": 8,
+  "figure_count_target": 10,
+  "figure_count_note": "本画像显式记录框架默认规划值 8 和 10，适用刊物的要求须另行核定。"
+}

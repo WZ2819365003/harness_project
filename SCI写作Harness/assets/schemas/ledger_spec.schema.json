@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/ledger_spec.schema.json",
+  "title": "证据台账声明 evidence/ledger_spec.json（计划 §3.4 输入）",
+  "description": "作者 声明的台账输入。build_ledger.py 读它算出 evidence/ledger.json。按 kind 条件必填：numeric 需 value_kind；派生条目需 derived_from + expression；非数值 kind 不得带数值字段（禁止用占位数值把非数值证据伪装成数值证据，设计稿 §3.2）。",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "entries"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "entry_properties": {
+      "description": "字段清单片段（不带 type / additionalProperties），供 ledger.schema.json 复用，避免两份 schema 各抄一遍。",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+-]*$",
+          "description": "证据键，正文里 \\EV{key} 引用它。"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "numeric",
+            "derivation",
+            "algorithm",
+            "resource"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "description": "人读的中文名，只进任务卡，不进正文。"
+        },
+        "status": {
+          "$ref": "$defs.schema.json#/$defs/evidence_status"
+        },
+        "quarantine_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "$defs.schema.json#/$defs/source"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "derivation / resource 的文字陈述。"
+        },
+        "metric_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "experiment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "split_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "better": {
+          "type": "string",
+          "enum": [
+            "higher",
+            "lower"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value_kind": {
+          "$ref": "$defs.schema.json#/$defs/value_kind"
+        },
+        "allowed_views": {
+          "type": "array",
+          "items": {
+            "$ref": "$defs.schema.json#/$defs/view_name"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "第一项即 default 视图。percent_N 只允许 ratio|percent；int 只允许 count（相容性由 check_ledger 表达层校验）。"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12,
+          "description": "计算层比较用的小数位；量化一律 ROUND_HALF_EVEN，且不用显示精度代替它。"
+        },
+        "aggregation": {
+          "type": "string"
+        },
+        "derived_from": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "上游证据键。状态传播：派生状态 = 上游与自身中最差者（quarantined > pending > verified）。"
+        },
+        "expression": {
+          "$ref": "$defs.schema.json#/$defs/expression"
+        },
+        "verification_records": {
+          "type": "array",
+          "items": {
+            "$ref": "$defs.schema.json#/$defs/verification_record"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "entry_kind_rules": {
+      "description": "按 kind 的条件必填。四个分支用 kind 的 const 钉死，恰好命中一个。",
+      "oneOf": [
+        {
+          "title": "numeric",
+          "properties": {
+            "kind": {
+              "const": "numeric"
+            }
+          },
+          "required": [
+            "kind",
+            "value_kind",
+            "allowed_views",
+            "precision"
+          ],
+          "oneOf": [
+            {
+              "title": "numeric · 来源层单值（selector 定位到一格，逐字符核对 original_repr）",
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "required": [
+                    "selector"
+                  ]
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "expression"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "derived_from"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "title": "numeric · 文件计算（按列重算，如 mape / mean；source 给文件，expression 给算法）",
+              "required": [
+                "source",
+                "expression"
+              ],
+              "not": {
+                "required": [
+                  "derived_from"
+                ]
+              }
+            },
+            {
+              "title": "numeric · 键派生（上游是台账键，状态按 min 传播）",
+              "required": [
+                "derived_from",
+                "expression"
+              ],
+              "not": {
+                "required": [
+                  "source"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "derivation",
+          "properties": {
+            "kind": {
+              "const": "derivation"
+            }
+          },
+          "required": [
+            "kind",
+            "statement"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "value_kind"
+                ]
+              },
+              {
+                "required": [
+                  "allowed_views"
+                ]
+              },
+              {
+                "required": [
+                  "precision"
+                ]
+              },
+              {
+                "required": [
+                  "raw_value"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "algorithm",
+          "properties": {
+            "kind": {
+              "const": "algorithm"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "value_kind"
+                ]
+              },
+              {
+                "required": [
+                  "allowed_views"
+                ]
+              },
+              {
+                "required": [
+                  "precision"
+                ]
+              },
+              {
+                "required": [
+                  "raw_value"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "resource",
+          "properties": {
+            "kind": {
+              "const": "resource"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "value_kind"
+                ]
+              },
+              {
+                "required": [
+                  "allowed_views"
+                ]
+              },
+              {
+                "required": [
+                  "precision"
+                ]
+              },
+              {
+                "required": [
+                  "raw_value"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/entry_properties"
+        },
+        {
+          "$ref": "#/$defs/entry_kind_rules"
+        },
+        {
+          "description": "声明侧核验记录：verification_records.items 走 $defs/declared_verification_record（禁 inherited_from，切片 2 §3A-A3）。entry_properties 片段仍引 verification_record 供 ledger.schema.json 复用，这里在声明侧再叠一层收紧。",
+          "properties": {
+            "verification_records": {
+              "type": "array",
+              "items": {
+                "$ref": "$defs.schema.json#/$defs/declared_verification_record"
+              }
+            }
+          }
+        }
+      ],
+      "required": [
+        "key",
+        "kind"
+      ],
+      "dependentRequired": {
+        "quarantine_reason": [
+          "status"
+        ],
+        "baseline_id": [
+          "better"
+        ]
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

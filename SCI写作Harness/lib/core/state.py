@@ -50,6 +50,7 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -703,15 +704,13 @@ def eligibility(
 
 
 def gate_command(gate: GateSpec, target: str) -> list[str]:
-    """闸的子进程命令。**一律 uv**（计划 §1）：系统 python 里没有 jsonschema。
+    """闸的子进程命令。沿用已安装项目依赖的控制器解释器。
 
     argv 条目的参数原样排在脚本名后面，runner 再统一追加 `--target <T> --json`。
     """
     argv = gate_argv(gate)
     return [
-        "uv", "run", "--python", "3.12",
-        "--with-requirements", "requirements.txt",
-        "python", f"lib/scripts/{argv[0]}", *argv[1:],
+        sys.executable, f"lib/scripts/{argv[0]}", *argv[1:],
         "--target", target, "--json",
     ]
 
@@ -731,8 +730,7 @@ def _run_builder(script: str, root: Path, *, timeout: int = 600, target: str | N
     `--target` 透传（2D 裁决 6 / 计划 §10-6）：构建器可据此决定 review/final 行为。"""
     if not (paths.HARNESS_ROOT / "lib" / "scripts" / script).exists():
         return 127
-    argv = ["uv", "run", "--python", "3.12", "--with-requirements", "requirements.txt",
-            "python", f"lib/scripts/{script}", "--json"]
+    argv = [sys.executable, f"lib/scripts/{script}", "--json"]
     if target:
         argv += ["--target", target]
     proc = subprocess.run(

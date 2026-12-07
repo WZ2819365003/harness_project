@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/assertions.schema.json",
+  "title": "断言表 outline/assertions.json（设计稿 §3.2「断言授权源」/ 计划 §3.6）",
+  "description": "build_assertions.py 从 outline/outline.md 解析生成；作者审定后由 --freeze 写 outline/assertions.lock.json。**授权源是 lock 文件**——check_numbers 只认 lock，.tex 里的注释扩大不了授权范围。",
+  "type": "object",
+  "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "generated_at": {"$ref": "$defs.schema.json#/$defs/iso_datetime"},
+    "paragraphs": {"type": "array", "items": {"$ref": "#/$defs/paragraph"}},
+    "note": {"type": "string"}
+  },
+  "required": ["paragraphs"],
+  "additionalProperties": false,
+
+  "$defs": {
+    "paragraph": {
+      "type": "object",
+      "properties": {
+        "paragraph_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+          "description": ".tex 里以 `% @P <paragraph_id>` 标在段首。"
+        },
+        "section": {"type": "string", "minLength": 1},
+        "claims": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true,
+          "description": "大纲里该段的 [C…] 锚。"
+        },
+        "assertions": {"type": "array", "items": {"$ref": "#/$defs/assertion"}},
+        "outline_text": {"type": "string", "description": "大纲原文要点，进任务卡。"}
+      },
+      "required": ["paragraph_id", "section", "claims", "assertions"],
+      "additionalProperties": false
+    },
+
+    "assertion": {
+      "type": "object",
+      "description": "有结果数字的断言，其 metric_id / experiment_id 不得为空或通配（'*'）；不同对照/指标拆成不同断言。",
+      "properties": {
+        "assertion_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+          "description": ".tex 里以 `% @A <assertion_id>` 标在落点。全表唯一。"
+        },
+        "claim_id": {"type": "string", "minLength": 1},
+        "metric_id": {"type": "string", "minLength": 1, "not": {"const": "*"}},
+        "experiment_id": {"type": "string", "minLength": 1, "not": {"const": "*"}},
+        "baseline_id": {"type": "string", "minLength": 1, "not": {"const": "*"}},
+        "evidence_keys": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true,
+          "description": "本断言授权的证据键。段内 \\EV 的键必须 ⊆ 该段所有断言 evidence_keys 之并。"
+        },
+        "relation": {
+          "type": "string",
+          "enum": ["value", "difference", "comparison", "trend", "outcome"],
+          "description": "outcome（W6）：只报告非预测记录（config/experiments.json 的 record_kind=non_forecast_outcome，如竞赛结果）的读数、不比较；非预测证据键只能挂在 outcome 断言上，且所在段不得带主张锚（check_outline / check_numbers 的 non_forecast_in_claim_paragraph）。"
+        },
+        "note": {"type": "string"}
+      },
+      "required": ["assertion_id", "claim_id", "evidence_keys", "relation"],
+      "dependentRequired": {"baseline_id": ["metric_id", "experiment_id"]},
+      "additionalProperties": false,
+      "if": {
+        "properties": {"evidence_keys": {"minItems": 1}},
+        "required": ["evidence_keys"]
+      },
+      "then": {"required": ["metric_id", "experiment_id"]}
+    },
+
+    "assertions_lock": {
+      "type": "object",
+      "description": "outline/assertions.lock.json：冻结副本 + 内容摘要。**授权源**。改一字 → S3 及下游 STALE（用例 25）。",
+      "properties": {
+        "sha256": {
+          "$ref": "$defs.schema.json#/$defs/sha256",
+          "description": "对 assertions.json 内容算的摘要。"
+        },
+        "frozen_at": {"$ref": "$defs.schema.json#/$defs/iso_datetime"},
+        "frozen_by": {"type": "string"},
+        "assertions": {
+          "$ref": "#",
+          "description": "assertions.json 的逐字副本。"
+        },
+        "note": {"type": "string"}
+      },
+      "required": ["sha256", "frozen_at", "assertions"],
+      "additionalProperties": false
+    }
+  }
+}

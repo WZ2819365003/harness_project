@@ -1,0 +1,24 @@
+% ============================================================================
+% 由 lib/scripts/build_main_tex.py 从 assets/templates/ieeetran/main.tex.tmpl 生成——请勿手改
+% （手改会被 check_assembly 的 main_tex_stale 拦下）。改稿请改 config/paper.json、
+% config/authorship.json 或 paper/sections/*.tex，再重跑 build_main_tex.py 与 compile_paper.py。
+% harness-mode: $mode
+% ============================================================================
+\documentclass[journal]{IEEEtran}
+% T1 字体编码：XeTeX 下 IEEEtran 的 Times（ptm）只有 T1 形态可用，缺它正文会退成 Latin Modern。
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,cite,booktabs,xcolor}
+\graphicspath{{../figures/out/}}
+\input{evidence.tex}
+$fact_macros
+$watermark
+\begin{document}
+\title{$title}
+$author_block
+\maketitle
+$abstract_block
+$index_terms_block
+$sections
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

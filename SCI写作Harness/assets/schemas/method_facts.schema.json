@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/method_facts.schema.json",
+  "title": "方法事实表 config/method_facts.json（设计稿 §3.2「合法数字分型」）",
+  "description": "实验参数与配置的单一真源：步骤、超参、数据划分、损失与优化目标、实现路径、公式假设与适用条件。正文里的参数类数字必须来自这里，不进结果台账（结果类数字只能走 \\EV）。",
+  "type": "object",
+  "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "facts": {"type": "array", "items": {"$ref": "#/$defs/fact"}},
+    "note": {"type": "string"}
+  },
+  "required": ["facts"],
+  "additionalProperties": false,
+
+  "$defs": {
+    "fact": {
+      "type": "object",
+      "properties": {
+        "fact_id": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"},
+        "category": {
+          "type": "string",
+          "enum": ["step", "hyperparameter", "data_split", "objective", "implementation", "assumption"]
+        },
+        "name": {"type": "string", "minLength": 1},
+        "value": {
+          "type": "string",
+          "description": "字面值（数值一律写成字符串，不用 JSON number）。"
+        },
+        "unit": {"type": "string"},
+        "applies_to": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "适用的实验 / 模型 / 阶段 id。"
+        },
+        "condition": {"type": "string", "description": "assumption 类的适用条件。"},
+        "source": {"$ref": "$defs.schema.json#/$defs/source"},
+        "implementation": {
+          "$ref": "$defs.schema.json#/$defs/file_digest",
+          "description": "implementation 类：实现路径 + sha256。"
+        },
+        "note": {"type": "string"}
+      },
+      "required": ["fact_id", "category", "name"],
+      "allOf": [
+        {
+          "if": {"properties": {"category": {"enum": ["hyperparameter", "data_split"]}}, "required": ["category"]},
+          "then": {"required": ["value"]}
+        },
+        {
+          "if": {"properties": {"category": {"const": "implementation"}}, "required": ["category"]},
+          "then": {"required": ["implementation"]}
+        },
+        {
+          "if": {"properties": {"category": {"const": "assumption"}}, "required": ["category"]},
+          "then": {"required": ["condition"]}
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

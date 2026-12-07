@@ -289,7 +289,7 @@ def build_format(body, headings, page, table, hf, preset_fmt, report, body_relia
     # 正文字体（中文实测 + 西文安全值；违禁则回退）
     ea = body.get("eastAsia")
     if ea and ea.lower() in BANNED:
-        report.append(("正文中文字体", ea, p("正文字体", {}).get("eastAsia", "宋体"), "实测命中违禁→回退预设"))
+        report.append(("正文中文字体", ea, (p("正文字体") or {}).get("eastAsia", "宋体"), "实测命中违禁→回退预设"))
         ea = None
     body_font = dict(p("正文字体") or {"ascii": "Times New Roman", "hAnsi": "Times New Roman", "eastAsia": "宋体", "cs": "Times New Roman"})
     if ea:

@@ -1,184 +1,163 @@
 # SCI 写作 Harness
 
-把一个已完成的研究项目（代码、数据、结果表、中文技术报告）变成一篇可投 IEEE Transactions 类期刊的英文论文（LaTeX / IEEEtran，tectonic 编译），并承接后续返修。
+本模块面向已经取得实验结果、准备撰写英文研究论文的作者。作者提供数据、指标计算口径、方法参数、文献与研究主张，框架把这些材料编成证据台账，并检查论文中的数字、引文和图表能否追溯到相应记录。当前可交付带水印的审阅 PDF、可编辑 Word 稿及证据缺口清单。
 
-它面对的核心风险不是「英文写不好」，而是**说了不该说的、漏了该证的**：正文里的数字没有出处、文献条目是编的、审稿人问的那句「你的对照公平吗」没有人检查过、结论比数据走得远。这类问题在投稿前看不出来，在审稿意见里会一次性爆发。
+模块版本为 **0.2.0**。阶段表采用 v2，启用 S0 至 S6 的九个阶段，包含 S1_5 和 S2_5。S7 投稿包装配和 S8 返修尚未启用。版本标识、运行入口和阶段状态分别见 [VERSION](VERSION)、[package.json](package.json) 与[阶段表](assets/contracts/阶段表.json)。
 
-![S0–S6 阶段 DAG](docs/images/architecture.png)
+## 第一章　安装与首次运行
 
-**当前状态**：v0.2.0 切片 2（审阅稿 PDF 全链路）已验收，2F 集成冒烟跑通。阶段表 v2 里 S0–S6 `enabled:true`，S7（投稿包装配）、S8（返修）`enabled:false`。
+### 1.1 取得代码和依赖
 
-验收句仍是 **`publication_eligible=false`**——pending 证据、未人工确认的文献定位、缺记录的独立复核、未实施的必要检查（期刊范围、对照公平）都是缺口。**未执行的必要检查不会被其他通过记录覆盖。这不是失败，是「还不许投稿」。**
+以下命令适用于 macOS、Linux 的 Bash 或 Zsh。在已有仓库副本中，从仓库根目录执行 `cd SCI写作Harness` 即可。示例通过 uv 准备 Python 3.12 和模块依赖。首次运行需要网络访问 Python 发行包。使用 npm 命令别名时才需要 Node.js。
 
----
-
-## 一、技术详述
-
-### 1.1 两个独立状态：review 与 submission
-
-这是整套东西最反直觉、也最重要的设计。**「可以给别人看」和「可以投出去」是两个不同的状态**，不是一个状态的两个形容词。
-
-- `--target review`：允许生成审阅稿（PDF 首页带 `NOT FOR SUBMISSION` 水印），供人读、供人挑错
-- `--target submission`：允许进投稿流程
-
-`run <S> --target T` **只写 T 那个槽**。`status` 并排列出两列，你可以清楚看到「审阅槽已过 6 个阶段、投稿槽只过了 2 个」。这个双槽结构的价格是多一倍的跑动成本，换来的是**不能拿审阅状态冒充投稿状态**这一条硬保证。
-
-退出码由 `lib/core/protocol.exit_code()` **唯一实现**，runner 与钩子都调它，不各自解释。一条闸报什么码，全系统只有一个答案。
-
-![双槽：一份证据，两条交件路径](docs/images/slots.png)
-
-看图的方式：两列各走一遍同样的九个阶段，中间那条虚线不是通道，是**不可越过的边界**——`run` 一次只在一列里前进一格，永远不横着走。左列可以停在 S5，右列自己跑到 S6，两边的进度各记各的。共享的只有底层的证据台账，不共享任何进度与判定。这样设计防的是一个人的本能：审阅稿大体齐了，顺手就当成投稿稿继续往下推。
-
-### 1.2 指纹与失效传播
-
-每个阶段的 PASS 都带一个指纹。指纹的定义是：
-
-```
-fingerprint(X, T) = sha256(闭包产物 + 规则输入(阶段表/判断项/schema/画像) + 上游同槽摘要)
+```bash
+git clone https://github.com/WZ2819365003/harness_project.git
+cd harness_project/SCI写作Harness
+# 如尚未安装 uv，可在可用的 Python 环境中执行 python3 -m pip install uv
+uv --version
+uv run --python 3.12 --with-requirements requirements.txt python examples/verify.py
 ```
 
-三条规则决定了它的行为：
+最后一条命令在 `projects/` 创建一个新合成项目，打印实际路径。预期 S0、S1 的审阅状态均为 `PASS`，四行数据的平均绝对百分比误差（MAPE）相差 **−6.3333 个百分点**。演练还会尝试在投稿目标上直接运行 S1，验证它返回退出码 2 及 `upstream_not_passed`。这条演练可重复执行，每次使用独立目录。[演练脚本](examples/verify.py)与[合成样本的逐行计算](lib/tests/fixtures/synthetic/EXPECTED.md)给出了全部输入和期望值。
 
-| 规则 | 后果 |
+| 用途 | 运行前准备 |
 |---|---|
-| PASS 槽的指纹算出来对不上 → **STALE** | 改了上游产物，下游自动失效，不需要人记得去重跑 |
-| 传播方向**只朝下** | 上游不会因为下游变化而失效 |
-| 传播**穿过 `enabled:false` 节点** | S7/S8 关着，不影响 S6 的失效判定能传到底 |
-| **可重建索引不进指纹** | 索引类文件删了能重建，不该让它变化导致全链失效 |
+| 初始化、台账、文献离线核验、本地规则检查 | Python 3.12 与 `requirements.txt` 中的依赖。也可使用已安装这些依赖的 Python 虚拟环境直接运行脚本。 |
+| 检索与身份核验 | 联网模式配置 `config/paper.json.contact_email`。已有缓存可用 `verify_bib.py --offline` 复核。 |
+| 模型作图或选用 Codex 复核 | 安装并登录 Codex CLI，确认账户可调用所需模型。默认复核采用导出、作答、回收流程。 |
+| PDF 编译与检查 | Tectonic 与 Poppler（含 `pdftotext`、`pdftoppm`、`pdffonts`）。首编需取得锁定的 TeX bundle，缓存可用于后续编译。 |
+| Word 导出与版式对照 | Pandoc 用于转换，版式渲染使用 Microsoft Word 或 LibreOffice。历史验收配置记录了 Tectonic 0.17、Pandoc 3.11 等工具。 |
 
-一个具体的坑：S1_5 的 `check_kb` 要读 S2 的 `paper/refs.bib`。如果不把 `refs.bib` 记进 S1_5 的指纹，那么 refs.bib 加了新条目、S1_5 的 PASS 也不会失效——**闸的输入必须进指纹**，否则闸的结论会过期而没人知道。
+可在 macOS 上通过 `brew install uv tectonic poppler pandoc` 安装命令行工具。依赖清单中的版本范围用于安装，锁定说明中的历史测试版本用于排查差异。[Python 依赖](requirements.txt) · [编译资源与工具链记录](requirements.lock.md)
 
-### 1.3 证据台账：事实防火墙的机器实现
+### 1.2 新建项目并定位工作区
 
-正文里每个**结果类数字**只能以 `\EV{键}` 宏出现，不写字面量；参数类数字登记在 `config/method_facts.json`，正文用 `\MF{fact_id}`。
+在模块目录中定义 `sci`，后文的脚本调用沿用此函数。项目名示例为“方法对照实验”。同日同名项目已存在时，直接使用原目录即可继续工作。
 
-台账条目的三种状态直接决定能不能往下走：
+```bash
+sci() {
+  uv run --python 3.12 --with-requirements requirements.txt python "lib/scripts/$1.py" "${@:2}"
+}
+sci harness_start --new 方法对照实验 --journal TII --no-switch
+export SCI_PROJECT="projects/$(date +%Y%m%d)_方法对照实验"
+sci harness_run status
+```
 
-| 状态 | 效果 |
-|---|---|
-| 正常 | 生成 `\EV` 宏，正文引用得到数字 |
-| `quarantined` | **不生成宏**——正文想引也引不到，物理上断掉 |
-| `pending` | 在 `submission` 目标下**阻断** |
+新项目的 `config/paper.json` 指定期刊、稿件类型及阶段，`config/claims.json` 保存候选主张，`inputs/登记表.json` 登记来源及用途。`台账/stages.json` 保存审阅和投稿两个目标的阶段状态。`--no-switch` 保留其他会话的活动项目指针，当前终端通过 `SCI_PROJECT` 指定目标。跨日期恢复时请使用建项命令实际打印的目录。
 
-这条设计解决的是学术写作最难自查的一类问题：数字在正文里被手抄第二遍，就失去了与数据的绑定。`quarantined` 用「不生成」代替「禁止写」，是比判据更强的约束形式——判据可以绕过，宏不在就是引不到。
+### 1.3 从原始数值到正文宏
 
-![证据台账：三态就是三种取数权限](docs/images/ledger.png)
+下面的操作供刚建好的空项目使用，会填入公开的四行合成材料。已有研究项目应使用自己的登记表、数据和计算规格。CSV 包含实际值、基线预测、候选预测，规格文件为两个模型分别指定 MAPE，随后从未舍入的结果计算百分点差。
 
-这张图把「状态」和「取数权限」画成了一回事：三态的意义不在标签好看，而在**宏解出来之后是什么**。正常态给数字；隔离态给空值，且要求正文显式说明「这一项记录存疑」；待定态直接中断——它不是警告，它是一次失败。右侧两个读者是同一份台账的两种用法：正文要数字，复核要坐标。
+```bash
+sample=lib/tests/fixtures/synthetic
+cp "$sample/config/claims.json" "$sample/config/experiments.json" "$SCI_PROJECT/config/"
+cp "$sample/inputs/登记表.json" "$SCI_PROJECT/inputs/"
+cp "$sample/evidence/ledger_spec.json" "$SCI_PROJECT/evidence/"
+cp "$sample/evidence/data/synthetic_mape.csv" "$SCI_PROJECT/evidence/data/"
+printf '%s\n' '{"version":1,"facts":[]}' > "$SCI_PROJECT/config/method_facts.json"
+printf '%s\n' '{"version":1,"symbols":[]}' > "$SCI_PROJECT/config/symbols.json"
+sci harness_run run S0 --target review
+sci build_ledger
+sci build_evidence_tex
+sci build_method_facts_tex
+sci harness_run run S1 --target review
+sci harness_run status
+```
 
-### 1.4 S0–S6 逐环节
+S0 在公开期刊模板上给出 `profile_uncalibrated`，相应阶段记录为 `PASS`，命令退出码为 1。S1 在此示例中返回 0。`evidence/ledger.json` 给出基线 MAPE 比例 `0.0875`、候选比例 `0.0242` 以及百分点差 `-6.3333`。`paper/evidence.tex` 定义了相应宏，例如正文可用 `\EV{syn.mape.current}` 引用候选值。在正式项目中，方法参数写入 `config/method_facts.json`，由 `\MF{fact_id}` 引用。
 
-#### S0 立项
+## 第二章　阶段推进与产物
 
-- **动作**：`harness_start.py --new 项目名 --journal TII` 建项目，钉死目标期刊；手写 `config/paper.json`（sections、index_terms、contact_email、codex_budget、anonymous）、`config/{claims,method_facts,experiments,symbols,authorship}.json`、`inputs/登记表.json`、`evidence/ledger_spec.json`
-- **闸门**：`check_scoping.py`
-- **语义**：S0 判的不是「文件齐不齐」，而是**范围有没有钉住**。期刊不同，章节结构、字数、图数、匿名要求都不同。S0 没钉死，后面所有判据都失去了参照。
+### 2.1 阶段依赖与状态
 
-#### S1 证据导入与核验
+每次 `sci harness_run run 阶段编号 --target review` 只更新指定目标。下图实线表示已启用阶段的直接依赖，虚线表示预留环节。输入、规则或已通过阶段的产物改变时，后续的同目标记录可能显示 `STALE`。从最早失效的阶段开始重建产物并复验，可恢复有效记录。
 
-- **动作**：`build_ledger.py` 建台账 → `build_evidence_tex.py` 生成 `\EV` 宏 → `build_method_facts_tex.py` 生成 `\MF` 宏
-- **闸门**：`check_ledger.py`（台账结构、状态合法性）、`check_experiment_protocol.py`（实验协议完整性）
-- **产物**：可编译的宏文件 + 台账视图
-- **注意**：这一步不写正文。先把「所有能说的数字」锁进台账，正文阶段才只能引用、不能新造。
+```mermaid
+flowchart TD
+  A["S0 立项"] --> B["S1 证据导入与核验"]
+  B --> C["S1_5 文献检索与知识库"]
+  B --> D["S2 文献与定位"]
+  C --> D
+  B --> E["S2_5 研究准入"]
+  D --> E
+  E --> F["S3 大纲与断言"]
+  F --> G["S4 分析图表"]
+  F --> H["S5 逐节撰写"]
+  G --> H
+  H --> I["S6 拼装与编译"]
+  I -.-> J["S7 终审与交付（预留）"]
+  J -.-> K["S8 返修（预留）"]
+```
 
-#### S1_5 文献检索与知识库
+| 阶段 | 作者输入与执行动作 | 产物与通过条件 |
+|---|---|---|
+| S0 立项 | 写明目标期刊、稿件类型、阶段、候选主张和输入材料来源，运行 S0。 | `check_scoping` 校验期刊画像存在、主张结构合法及登记字段完整。未校准画像产生提示。 |
+| S1 证据导入 | 将数据、计算规格、实验协议、方法事实和符号写入项目，运行 `build_ledger`、`build_evidence_tex` 和 `build_method_facts_tex`。 | 形成证据台账和两份 TeX 宏。`check_ledger` 核对来源指纹、计算值、核验范围及宏，`check_experiment_protocol` 检查评估数据划分和可用信息。 |
+| S1_5 文献检索 | 在 `bib/queries.json` 登记查询，运行 `search_literature`。作者筛选候选，并在 `bib/kb/<key>/` 存放元数据、笔记和可用的摘要。 | `bib/candidates.json` 保留检索结果，运行阶段时自动重建 `bib/kb_index.json`。`check_kb` 核对检索结构、引文键和存档原文。 |
+| S2 文献与定位 | 整理 `paper/refs.bib` 和 `config/positioning.md`。运行 `verify_bib` 核对题名、作者、年份等，再用 `bib_confirm` 登记具体论断的来源和定位。 | `bib/verification.json` 记录条目身份，`bib/confirmations/` 保存支持性记录。`check_bib` 检查文献身份、冲突与定位论断。 |
+| S2_5 研究准入 | 整合主张、证据、方法事实与文献定位。运行 `review_judgment --phase preflight --run`，独立作答后回收。 | `check_research_readiness` 复核证据键、核验范围和前置审查记录。阶段通过后生成 `config/claims.lock.json`；未闭合事项进入缺口清单。 |
+| S3 大纲与断言 | 在 `outline/outline.md` 标记节、段、断言与证据键。运行 `build_assertions`，审定后运行 `build_assertions --freeze`。同时填写 `figures/figure_spec.json`。 | `outline/assertions.lock.json` 约束正文可用的证据键。`check_outline` 校验冻结内容，`check_figure_spec` 检查图表的数据、单位、比较对象和允许结论。 |
+| S4 分析图表 | 根据图表规格运行 `draw_figures --dry-run` 查看任务，再用 `--go` 出图。脚本模式由控制器重跑绘图程序。运行 `review_figures --run` 导出复核包并回收作答。 | `figures/out/`、`figure_manifest.json`（位于 `figures/`）及逐图复核记录。`check_figure_style` 检查样式、数据或模式特有约束，`review_figures --check` 核对结论。占位图保留待替换缺口。 |
+| S5 逐节撰写 | 运行 `build_writing_tasks`，按 `台账/writing_tasks/` 的段落任务卡撰写 `paper/sections/*.tex`，再完成 `review_judgment --phase section` 的独立复核。 | `check_numbers`、`check_style`、节级复核和 `check_citations` 分别检查数值绑定、文风、内容及引文。通过后建立 `build/claim_locations.json`，可查主张的正文位置。 |
+| S6 拼装与编译 | 确认 `paper.json.sections` 给出的节顺序，备齐作者配置、图表、文献。先运行 `build_main_tex --mode review`，再运行 `compile_paper` 和 S6。 | 主文件和编译记录分别位于 `paper/main.tex`、`build/`。五项检查覆盖编译、篇幅、拼装、水印和版式、匿名信息。通过审阅目标后生成 `输出/审阅稿/paper_REVIEW_ONLY.pdf`、`输出/可编辑稿/paper_editable.docx`、Markdown 中间稿及缺口说明。 |
+| S7、S8 | 阶段表预留终审、投稿包装配和返修。 | 当前 runner 会报告 `stage_not_enabled`。 |
 
-- **动作**：建文献知识库索引，供 S2 的定位与 S5 的引用查找
-- **闸门**：`check_kb.py`
-- **为什么单列一个阶段**：文献检索与「文献定位」是两件事。检索是建库（可以大量、可以粗糙），定位是要在正文里说「本研究相对某工作有什么推进」（必须精确、必须有人确认）。混在一起做，就会出现「库里有一堆文献，正文里却引了一个没人读过的」。
+### 2.2 判读结果与恢复
 
-#### S2 文献与定位
+| 命令退出码 | `review` 审阅目标 | `submission` 投稿目标 |
+|---|---|---|
+| 0 | 本次检查满足 | 本次检查满足 |
+| 1 | 存在普通提示或尚可随审阅稿披露的研究缺口，阶段可记 `PASS` | 存在普通提示 |
+| 2 | 必需输入缺失、执行错误、结构或完整性问题，阶段阻断 | 除左列情形外，未闭合研究缺口也会阻断 |
 
-- **动作**：`verify_bib.py` 联网核 DOI（**DOI 只能由它回填，不得编造**）→ `bib_confirm.py --key <key>` 人工写确认文件 → agent 起草的确认要标 `by_agent`，计入 AI 使用披露，但不设门禁
-- **闸门**：`check_bib.py`
-- **失败码**：定位论断没人确认 → `positioning_claim_unsupported` → 退出码 2
-- **这一关拦的是学术不端的最常见形态**：编一条看起来合理的引用。核 DOI 是机械的，确认「这条文献真的支持我说的这句话」只能靠人，所以拆成两步，且第二步留痕。
+运行 `sci harness_run status --json` 可读取两个目标的进度和 `publication_eligible`。从 S2_5 开始，`输出/证据缺口清单.review.md` 汇总审阅目标的缺口。遇到 `upstream_not_passed` 时按依赖图补做同目标阶段；遇到 `product_missing` 时检查该阶段所需的构建命令。`--force --reason` 用于诊断，越过依赖的原因和缺口会保留在记录中。
 
-#### S2_5 研究准入
+### 2.3 单独验证 PDF 和 Word 工具链
 
-- **动作**：`review_judgment.py --phase preflight --run` 导出证据包（**不调模型**）→ 驱动模型在**不带写作上下文的新会话**里按 `台账/reviews/pending/<id>/prompt.md` 作答 → `--ingest` 回收
-- **闸门**：`check_research_readiness.py`
-- **前置复核项**：J1 / J3 / J8（研究问题是否成立、方法是否够、结论是否过界）
-- **为什么必须换会话**：同一个人在写完论文后判断「我的结论站得住吗」，答案几乎总是站得住。独立复核的价值全部来自**它不知道作者想听什么**。`--run` 只导出、不调模型，`--ingest` 回收，是为了让「作答」这一步可以被真人在另一个会话、甚至另一台机器上完成。
-- **S2 未 PASS 时只能 `--force --reason "…"`**：强制放行只做诊断，下游全部标 `forced_upstream`——留痕，不留后门。
+已随仓库提供一篇小型合成排版样稿。以下命令在临时副本中运行编译器，检查审阅水印、生成可编辑文件并读回 Word 结构。此示例可在开展正式研究前确认本机具备出稿工具。它仅验证排版环节，项目的 S0 至 S5 状态由各阶段单独积累。样稿只有一页，版式检查可能报告未识别到双栏，退出码 1 表示提示。
 
-![独立复核：换一个会话，不带刚才的记忆](docs/images/review.png)
+```bash
+(
+  export SCI_PROJECT="$(mktemp -d)/排版样稿"
+  cp -R lib/tests/fixtures/tex "$SCI_PROJECT"
+  sci build_main_tex --mode review
+  sci compile_paper
+  sci check_compile
+  sci check_assembly
+  sci export_docx
+  sci check_docx || test "$?" -eq 1
+  ls "$SCI_PROJECT/build/paper.pdf" "$SCI_PROJECT/输出/可编辑稿/paper_editable.docx"
+)
+```
 
-这条环是：导出题目与证据快照（**不含答案**）→ 换一个会话作答 → 结论连同证据坐标回流。快照里不放答案，是为了让作答者真的去读证据，而不是去猜作者想要什么结论。回流的也只有结论和坐标，不是整段推理——复核结论不能倒过来当成写作依据，否则一次独立判断会变成第二次自我确认。
+## 第三章　使用 AI 与人工判断
 
-#### S3 大纲与断言
+**写作、作图和复核使用不同材料。** 作者或写作模型从冻结的主张、节任务卡、证据键生成段落。绘图任务使用图规格及对应数据。默认复核流程由脚本导出证据包，复核者在独立会话中阅读包内文件，返回结构化结论。主会话在回收时校验格式、证据覆盖和指纹。材料更新后应重新导出待审包。
 
-- **动作**：`build_assertions.py` 建断言表 → `--freeze` 冻结
-- **闸门**：`check_outline.py`、`check_figure_spec.py`
-- **冻结的含义**：断言表冻结后，正文只能引用断言、不能新加。这与投标的 `freeze_bid` 是同一个思路——让「审过的结构」与「实际写的结构」不能分叉。
+可在具备前置材料的项目中执行 `sci review_judgment --phase preflight --run`。打开 `台账/reviews/pending/<记录ID>/prompt.md`，将该任务与其附件交给独立会话。填写同目录 `result.json` 后运行以下命令，将占位符替换为实际目录名。缺少输入时应先补充材料，再导出相应任务。
 
-#### S4 分析图表
+```bash
+record_id='替换为实际记录ID'
+sci review_judgment --ingest "$record_id"
+sci review_judgment --phase preflight --check
+sci harness_run run S2_5 --target review
+```
 
-- **动作**：`draw_figures.py --go` 让 Codex 写绘图脚本 → **控制器复现**（不是信它跑出来的图，是自己重跑脚本）→ 机械闸 → `review_figures.py --run` 导出每图待作答包 → 新会话看 PNG 作答 → `--ingest`
-- **闸门**：`check_figure_style.py`、`review_figures.py --check`
-- **无额度时**：`--placeholder` 出同尺寸占位图，并记 `figure_placeholder:<name>` 缺口——**缺口是数据，不是静默降级**
-- **控制器复现这一步是防「图和脚本不一致」**：模型给的脚本跑出来一张图，和它描述的图，经常不是同一张
+可交给写作模型的任务示例为“读取本项目 `台账/writing_tasks/experiments.md`。依照每段冻结断言起草实验节，保留段落和断言标记。结果数字引用任务卡列出的 `\EV`，参数引用方法事实宏。若证据不足，请指出缺少哪项比较或测量。”作为复核者，则以待审包内 `prompt.md`、证据文件及 `result.schema.json` 为输入，逐项给出结论和证据位置。
 
-#### S5 逐节撰写
+`config/paper.json` 中的 `roles.reviewer` 默认为 `agent`，可显式设为 `codex` 使用 Codex CLI。`draw_figures --go` 会启动 Codex 模型任务；可先用 `--dry-run` 检查数据与任务书。`codex_budget.max_calls`、`codex_budget.max_tokens` 控制项目调用预算，调用记录位于 `台账/codex_calls.jsonl`。图像生成模式 `figure_mode=image_model` 另需支持图像生成的 Codex 会话，位图中的文字、箭头及数值需逐项复核。
 
-- **动作**：`build_writing_tasks.py` 拆节 → 写（数字只用 `\EV`/`\EVd`，两图先引后现）→ `review_judgment.py --phase section --run` 节级复核
-- **闸门**（四道，runner 先建 `台账/citation_candidates.json` 再跑）：
-  - `check_numbers.py` —— 数字必须来自宏，不许手写
-  - `check_style.py --source sections` —— 文风
-  - `review_judgment.py --phase section --check` —— 节级判断项复核记录
-  - `check_citations.py` —— 引用完整性
-- **为什么数字闸放在这一步而不是最后**：手写数字一旦落进正文，后面只能靠比对抓，而比对抓的是「不一致」，抓不到「这个数字本来就没有出处」。在写的时刻限制宏，是从源头断掉。
+## 第四章　适用范围与验证
 
-#### S6 拼装与编译
+本模块以 IEEEtran 为排版基础。公开的 TII 普通论文初投稿画像标记为 `calibrated:false`，篇幅、摘要、匿名规则和正式投稿条件需由作者按当前投稿指南校准。画像中的图数取值是可配置的规划默认值。S6 在投稿目标会阻断未校准画像。期刊范围匹配、基线比较公平性等尚未实施的必要检查会作为缺口记录；正式署名、可发表性及最终提交由作者确认。
 
-- **动作**（PASS 后 runner 依次调后置构建器）：`build_main_tex.py --mode review` → `compile_paper.py` → `build_review_pdf` 出 `输出/审阅稿/paper_REVIEW_ONLY.pdf` + `输出/证据缺口清单.review.md` → `export_docx` 出可编辑 Word 稿（内含 `check_docx`，不合格 S6 FAIL）→ `compare_layout`（真 Word 渲染比页数与栏几何，超差只警告）
-- **闸门**（五道）：`check_compile.py`、`check_limits.py`、`check_assembly.py`、`check_layout.py`、`check_anonymization.py`
-- **匿名闸**：`paper.json.anonymous:true` 时作者块必须匿名化。这一条是投稿硬要求，缺了会被直接退稿
-- `run S6 --target submission` 在没从 S0 跑起投稿槽时**预期**返回 `upstream_not_passed`——这不是 bug，是双槽结构在正常工作
+公开示例使用合成数据，读者可从安装到 S1 核查一项数值的完整来历。真实研究还需准备自身数据、主张依据、文献笔记、定位记录、图表及人工复核结果。各项配置字段与输出协议见 [JSON Schema](assets/schemas)，命令参数可通过 `sci 脚本名 --help` 查看，分阶段操作说明位于[模块技能目录](skills)。
 
-### 1.5 缺口清单：把「没做的事」变成可读的数据
-
-S2_5 及之后每次 `run` 都会写 `输出/证据缺口清单.<槽>.md`，缺口按**依赖闭包向下游汇总**为 `upstream_gap:<阶段>`，同槽才汇总。
-
-这解决的是一个很常见的心态问题：跑了很多闸、大部分绿了，人就容易觉得「差不多可以投了」。缺口清单的作用是**把没做的事一直摆在明面上**，且它不会被后来的通过记录覆盖——`publication_eligible=false` 就是这么来的。
-
-### 1.6 技术栈与真实依赖
-
-| 件 | 用途 |
-|---|---|
-| `uv` + Python 3.12 | 所有脚本。**一律 `uv run --python 3.12 --with-requirements requirements.txt python …`**，系统 Python 里没有 `jsonschema` |
-| `jsonschema` | 阶段表、状态文件的 schema 校验 |
-| `bibtexparser>=2.0` | bib 解析 |
-| tectonic 0.17.0 | LaTeX 编译，bundle v33 锁在 lock 文件 |
-| pandoc 3.11 | flat.tex → Markdown → Word，公式转 OMML |
-| poppler / pypdf / pdfplumber | PDF 字体、字号、栅格、水印、版面检查 |
-| python-docx 1.2.0 | Word 导出与读回（书签、公式、图） |
-| Microsoft Word / LibreOffice | `compare_layout` 渲染，真 Word 优先，60 s 不返回回退 soffice |
-| Codex CLI | **运行期只画图**；复核缺省交驱动模型，`reviewer: codex` 需显式选择 |
-
-### 1.7 测试
+回归测试从模块目录运行。全套覆盖状态失效、异常退出、证据核验、离线文献、模型调用替身，以及真实编译和格式转换，完整版需要第一章所列的外部工具。
 
 ```bash
 uv run --python 3.12 --with-requirements requirements.txt python -m pytest lib/tests -q
 ```
 
-实测 1428 passed + 2 failed（与文档早期声称的「1350 全绿」不符）。两条红测都打在**防假绿核心**上：负退出码与信号杀死归一。其中 `test_d6_11` 期望 `exit_code=2` 实测 0——闸被信号杀死反被当成通过，是假绿最危险的一种。这两条没修，是已知缺口。
-
----
-
-## 二、本仓库的边界
-
-只纳管框架层（`lib/`、`skills/`、`docs/`、`README.md`、`requirements.txt`、`VERSION`）。`projects/`、`案例/`、`assets/`、`logs/` 不入库。
-
-**这里有一个必须说明的硬缺口**：阶段 DAG 的单一真源是 `assets/contracts/阶段表.json`，它不在公开仓库里。没有它，`harness_run.py` 加载阶段表会直接报「阶段表不存在」。也就是说这套东西在公开状态下**连状态都查不了**，必须先补回阶段表。
-
-要跑起来得自建 `assets/`（阶段表、判断项、schema、期刊画像），或按 `lib/core/state.py` 的 `load_stage_table` 约定喂一个等价文件。
-
----
-
-## 三、反馈与联系
-
-- 提 Issue：https://github.com/WZ2819365003/harness_project/issues
-- 邮箱：zhuowang541@gmail.com
-
-这套东西最值得讨论的不是流程，而是「缺口怎么记」。如果你有更好的办法让「没做的事」既不被忘记、也不被误当成失败，欢迎直接开 issue。
+反馈时请附上阶段编号、目标、退出码与可公开的最小复现材料。[仓库问题反馈](https://github.com/WZ2819365003/harness_project/issues)

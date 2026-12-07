@@ -481,7 +481,7 @@ def _p1_product_defects() -> list[str]:
 
 # ── 门禁清单 ────────────────────────────────────────────────────────────────
 def manifest_path() -> Path:
-    return _paths_mod().project_dir("配置", create=True) / MANIFEST_NAME
+    return _paths_mod().project_dir("配置") / MANIFEST_NAME
 
 
 def load_manifest() -> dict:

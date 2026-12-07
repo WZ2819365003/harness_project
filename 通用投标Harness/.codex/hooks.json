@@ -1,0 +1,55 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/.codex/hooks/harness.py\"",
+            "timeout": 15,
+            "statusMessage": "加载投标Harness流程与活动项目门禁"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(apply_patch|Write|Edit|MultiEdit|Bash)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/.codex/hooks/harness.py\"",
+            "timeout": 30,
+            "statusMessage": "核验写前门禁、技能与参考；记录Shell草稿快照"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(apply_patch|Write|Edit|MultiEdit|Bash)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/.codex/hooks/harness.py\"",
+            "timeout": 60,
+            "statusMessage": "检查草稿变更、结构、串味、成本与字体"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=\"$PWD\"; while [ ! -f \"$repo_root/lib/scripts/harness_start.py\" ]; do [ \"$repo_root\" != / ] || exit 1; repo_root=$(dirname \"$repo_root\"); done; exec python3 \"$repo_root/.codex/hooks/harness.py\"",
+            "timeout": 150,
+            "statusMessage": "汇总投标验收结果与流程完整性"
+          }
+        ]
+      }
+    ]
+  }
+}

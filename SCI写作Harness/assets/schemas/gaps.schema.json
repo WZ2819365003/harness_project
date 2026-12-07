@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/gaps.schema.json",
+  "title": "缺口台账 台账/gaps.<target>.json（设计稿 §四：runner 落盘，check_* 只读）",
+  "description": "输出/证据缺口清单.md 由它生成；它本身不是放行真源，放行只看闸的 gate_result。",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generated_at": {
+      "$ref": "$defs.schema.json#/$defs/iso_datetime"
+    },
+    "target": {
+      "$ref": "$defs.schema.json#/$defs/target"
+    },
+    "generated_by": {
+      "type": "string",
+      "description": "写这份文件的 runner / 阶段，例如 'harness_run.py run S2_5'。"
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "$defs.schema.json#/$defs/gap"
+      }
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "gaps"
+  ],
+  "additionalProperties": false
+}

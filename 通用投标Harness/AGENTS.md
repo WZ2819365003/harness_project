@@ -5,7 +5,7 @@
 - 投标任务先通读`skills/投标总纲/SKILL.md`，再按阶段读取对应技能；不把本轮记忆当成已经执行检查。
 - 新标默认在S3材料（正文、表格、图位及图片提示词）完成后，按`AI标书审查`使用干净上下文独立评分，再由`原文精修`整改一次，之后才生图并进入S4组装。沿用既有成稿记录，不设分数放行线或自动复评；用户明确只审不改或改变流程时按其范围执行。
 - 路由只读`project_route.py --json`与项目config，完成`harness_run.py run s1`后进入S2；宿主不另判项目类型。接线说明见`docs/重构/路由说明.md`。
-- Codex宿主接线见`.codex/README.md`与`.codex/hooks.json`，复用既有`lib/scripts/hook_*.py`；新建/修改的钩子需经Codex原生信任审核后才运行。
+- Codex宿主接线见`README.md` 的宿主使用说明与 `.codex/hooks.json`，复用既有`lib/scripts/hook_*.py`；新建/修改的钩子需经Codex原生信任审核后才运行。
 - 写草稿优先使用`apply_patch`以便写前检查；Shell不得作为绕过流程的旁路。写后报错不代表已自动回滚文件。
 - 阶段推进实际执行`python3 lib/scripts/harness_run.py run <阶段>`，不能只看旧PASS；最终交付只走`harness_run.py release`。仓库机制维护与流程诊断不等于开始S3正文写作。
 

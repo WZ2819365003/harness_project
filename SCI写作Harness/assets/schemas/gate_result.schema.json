@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/gate_result.schema.json",
+  "title": "闸结果（设计稿 §1.1 / 计划 §3.1）",
+  "description": "每个 check_* / build_* 与 runner 的统一输出结构。退出码不在这里定义——由 lib/core/protocol.exit_code() 唯一实现。",
+  "type": "object",
+  "properties": {
+    "target": {"$ref": "$defs.schema.json#/$defs/target"},
+    "execution_status": {
+      "type": "string",
+      "enum": ["ok", "error"],
+      "description": "error = 检查执行失败 / 输出不合法 / 必需输入缺失 → 两目标都 2。"
+    },
+    "publication_eligible": {
+      "type": "boolean",
+      "description": "派生字段：无 block、无 gap、无 error 才为 true。含义是「满足已配置的投稿要求」，不是录用保证。"
+    },
+    "findings": {"type": "array", "items": {"$ref": "$defs.schema.json#/$defs/finding"}},
+    "gaps": {"type": "array", "items": {"$ref": "$defs.schema.json#/$defs/gap"}},
+    "gate": {"type": "string", "description": "产生这条结果的闸名，可选（runner 汇总时填）。"}
+  },
+  "required": ["target", "execution_status", "publication_eligible", "findings", "gaps"],
+  "additionalProperties": false
+}

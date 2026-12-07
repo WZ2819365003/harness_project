@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/kb_index.schema.json",
+  "title": "知识库索引 bib/kb_index.json（W10-B · S1_5；build_kb_index.py 写，可重建）",
+  "description": "bib/kb/*/ 的摘要：每条的来源摘要、文件有无、笔记标题齐不齐、可引句条数。无时间戳：同一份知识库重建逐字节相同。判定不在这里（check_kb 从 bib/kb 重算，不信任本文件）。",
+  "type": "object",
+  "properties": {
+    "version": {"const": 1},
+    "generator": {"type": "string"},
+    "entries": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[A-Za-z0-9_.-]+$"},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "doi": {"type": ["string", "null"]},
+          "title": {"type": ["string", "null"]},
+          "year": {"type": ["integer", "null"]},
+          "venue": {"type": ["string", "null"]},
+          "license": {"type": ["string", "null"]},
+          "source_url": {"type": ["string", "null"]},
+          "retrieved_on": {"type": ["string", "null"]},
+          "meta_valid": {"type": "boolean"},
+          "fulltext_allowed": {"type": ["boolean", "null"]},
+          "fulltext_basis": {"type": ["string", "null"]},
+          "files": {
+            "type": "object",
+            "properties": {
+              "meta": {"type": "boolean"}, "abstract": {"type": "boolean"},
+              "fulltext": {"type": "boolean"}, "notes": {"type": "boolean"}
+            },
+            "required": ["meta", "abstract", "fulltext", "notes"],
+            "additionalProperties": false
+          },
+          "fulltext_link": {"enum": ["symlink", "copy", null]},
+          "notes_headings": {"type": "array", "items": {"type": "string"}},
+          "notes_complete": {"type": "boolean"},
+          "quote_count": {"type": "integer", "minimum": 0}
+        },
+        "required": ["doi", "title", "year", "meta_valid", "files", "notes_headings", "notes_complete", "quote_count"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "entries"],
+  "additionalProperties": false
+}

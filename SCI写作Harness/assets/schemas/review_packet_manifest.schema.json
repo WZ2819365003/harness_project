@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/review_packet_manifest.schema.json",
+  "title": "复核证据包清单（设计稿 §5.3）",
+  "type": "object",
+  "properties": {
+    "packet_id": {
+      "type": "string"
+    },
+    "phase": {
+      "enum": [
+        "preflight",
+        "section",
+        "final",
+        "figure"
+      ]
+    },
+    "item_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "criteria_version": {
+      "type": "string"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "logical": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "$ref": "$defs.schema.json#/$defs/sha256"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "logical",
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fingerprint": {
+      "$ref": "$defs.schema.json#/$defs/sha256"
+    },
+    "created_at": {
+      "$ref": "$defs.schema.json#/$defs/iso_datetime"
+    },
+    "fingerprint_inputs": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "type": "string"
+        },
+        "section": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "schema_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "criteria_version": {
+          "type": "string"
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "contract_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "phase",
+        "section",
+        "item_ids",
+        "files",
+        "schema_sha256",
+        "criteria_version",
+        "profile_sha256",
+        "contract_sha256"
+      ],
+      "additionalProperties": false,
+      "description": "指纹前像（§6B-12）：fingerprint = sha256(canonical_json(fingerprint_inputs))；不含 packet_id/created_at/输出"
+    },
+    "kb_missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "W10-D（section 包与带 J9 的包才有）：正文 \\cite 了、知识库里却没有笔记（bib/kb/<key>/notes.md）的键——复核人据此知道哪些归属无从对照原文核；不是 missing_inputs"
+    },
+    "kb_omitted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "bytes",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "description": "W10-D：存在但没进证据包的知识库文件（fulltext.txt 超过 200 KB）"
+    }
+  },
+  "required": [
+    "created_at",
+    "criteria_version",
+    "files",
+    "fingerprint",
+    "fingerprint_inputs",
+    "item_ids",
+    "packet_id",
+    "phase"
+  ],
+  "additionalProperties": false
+}

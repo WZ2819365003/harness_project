@@ -10,8 +10,7 @@
 段落要点、每条断言授权的键与值、方向词怎么定、主张表切片、输出格式硬规矩。
 卡上没有的东西，子代理不许自己找补（找补出来的数字一定过不了 `check_numbers`）。
 
-本切片未实施的槽位（符号表、图表规格、论文体契约、范文切片）写明「未实施」，
-**不留空**——留空的模板会被当成「这一节不用管」。
+论文体约定随卡下发。图表清单列出已登记图的名称与允许结论，具体段落仍受冻结断言约束。
 
 用法：
 
@@ -144,6 +143,8 @@ def render_card(
     paper: dict,
     assertions_sha: str,
     claims_sha: str,
+    figures: list[dict],
+    style_contract: str,
 ) -> str:
     values = {
         "section_title": section_title,
@@ -162,10 +163,10 @@ def render_card(
         "assertions_table": assertions_table(paragraphs, ledger),
         "claims_slice": claims_slice(paragraphs, claims),
         "symbols_slice": NOT_IMPLEMENTED.format(what="符号表 config/symbols.json 尚未接线"),
-        "figure_slice": NOT_IMPLEMENTED.format(what="S4 分析图表未实施，本节不得引用任何图表"),
-        "paper_style_contract": NOT_IMPLEMENTED.format(
-            what="assets/contracts/论文体契约.md 尚未落盘；先按 §1 的输出格式与 §3 的关系词口径写"
-        ),
+        "figure_slice": "\n".join(
+            f"- `{f['name']}` · {f.get('allowed_conclusion', '')}" for f in figures
+        ) or "本项目尚未登记图表。",
+        "paper_style_contract": style_contract,
         "exemplar_slice": NOT_IMPLEMENTED.format(what="审定范文切片尚未落盘"),
     }
     missing = {m.group(1) for m in PLACEHOLDER_RE.finditer(template)} - set(values)
@@ -212,6 +213,9 @@ def main(args: argparse.Namespace) -> GateResult:
     profile = json.loads(profile_path.read_text(encoding="utf-8")) if profile_path.is_file() else {}
 
     template = (contracts_dir() / "任务卡模板.md").read_text(encoding="utf-8")
+    style_contract = (contracts_dir() / "论文体契约.md").read_text(encoding="utf-8")
+    figure_spec = P["figures"] / "figure_spec.json"
+    figures = binding.read_json(figure_spec, what="图表规格").get("figures", []) if figure_spec.is_file() else []
     titles = section_titles(P["outline"] / "outline.md")
 
     sections = source.sections()
@@ -231,6 +235,7 @@ def main(args: argparse.Namespace) -> GateResult:
             section, titles.get(section, section), paragraphs,
             template=template, ledger=ledger, claims=claims, profile=profile,
             paper=paper, assertions_sha=source.sha256, claims_sha=claims_sha,
+            figures=figures, style_contract=style_contract,
         )
         path = out_dir / f"{section}.md"
         path.write_text(card, encoding="utf-8")

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/review_result.schema.json",
+  "title": "Codex 独立复核结果（设计稿 §2.1 / 切片 2 §3B）",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "enum": [
+        "pass",
+        "needs_fix",
+        "insufficient_evidence"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "missing_inputs",
+        "insufficient_research_evidence",
+        null
+      ]
+    },
+    "recommended_action": {
+      "enum": [
+        "keep",
+        "redraw",
+        "revise",
+        null
+      ]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^J([1-9]|10)$|^fig:.+$"
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "needs_fix",
+              "insufficient_evidence"
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file",
+                "line",
+                "kind",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reason": {
+            "enum": [
+              "missing_inputs",
+              "insufficient_research_evidence",
+              null
+            ]
+          }
+        },
+        "required": [
+          "item_id",
+          "verdict",
+          "issues"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "verdict": {
+                  "const": "insufficient_evidence"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "missing_inputs",
+                    "insufficient_research_evidence"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "line",
+          "kind",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "evidence_seen": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "verdict",
+    "items",
+    "issues",
+    "evidence_seen"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "insufficient_evidence"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "enum": [
+              "missing_inputs",
+              "insufficient_research_evidence"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "description": "聚合顺序（§6B-11）：顶层 verdict = 各 item.verdict 与 issues 的最严者（needs_fix > insufficient_evidence{missing_inputs} > insufficient_evidence{insufficient_research_evidence} > pass）；请求项必须恰好各返回一次。"
+}

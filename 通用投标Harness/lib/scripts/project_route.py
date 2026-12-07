@@ -23,16 +23,16 @@ ROUTE_PROFILES = {
         "深化策略": "worked单元（方法→结合实际应用→数据图表结果→分析判断与路径）",
         "大纲范例": "assets/大纲范例/服务类/_索引.md",
         "写法样板": "assets/大纲范例/逻辑链版深化大纲样例.md",
-        "范式A语料": "参考语料/标5_配电网城市更新协同规划研究",
+        "范式A语料": "",
         "通用块写法": "assets/examples/",
-        "阈值基准": "服务类认可稿(标5)",
+        "阈值基准": "本项目已确认的服务研究样本",
     },
     SOFTWARE_ROUTE: {
         "深化资产": "",
         "深化策略": "块型1施工图（平台功能模块料级：功能项→功能子项→交互/数据/校验/异常/产出）",
         "大纲范例": "assets/大纲范例/软件类/_索引.md",
         "写法样板": "assets/contracts/块级要素契约.md",
-        "范式A语料": "参考语料/综合能源智能管控平台",  # 优中选优：3.5段/506字，深于庐江；庐江(340字)降备选
+        "范式A语料": "",
         "通用块写法": "assets/examples/",
         "阈值基准": "软件类认可稿",
     },
@@ -41,7 +41,7 @@ ROUTE_PROFILES = {
         "深化策略": "分块混合——软件功能块用块型1、含算法/仿真/研究的块用worked单元；由块类型决定，非全篇统一",
         "大纲范例": "assets/大纲范例/半软半科/_索引.md",
         "写法样板": "assets/大纲范例/软件类算法模块样例.md",
-        "范式A语料": "参考语料/源网荷储全景模拟平台",
+        "范式A语料": "",
         "通用块写法": "assets/examples/（进度照技术规范书排期、组织/质量照样例）",
         "阈值基准": "半软半科同类认可稿（缺则软件类为主+研究块参服务类）",
     },
@@ -212,15 +212,8 @@ def verify_profile_assets(cfg: dict[str, Any], project_root: Path | None = None)
                                        and not p.name.startswith(("_", "~")) for p in path.iterdir()):
             missing.append(f"参考成品目录={selected}（不存在或没有可读成品/切片）")
         return missing
-    corpus = str(prof.get("范式A语料", "")).split("（", 1)[0].strip()
-    if corpus and reference_mode(cfg) != "B":
-        cp = HARNESS_ROOT / corpus
-        # 语料在 .gitignore、只在本地（R2）：缺失时指回清单重建，别静默降级范式B
-        hint = "（缺·见 assets/参考语料清单.md 按成品源重建：slice_reference_to_md.py --source）"
-        if not cp.is_dir():
-            missing.append(f"范式A语料={corpus}{hint}")
-        elif not list(cp.glob("[0-9]*.md")):
-            missing.append(f"范式A语料={corpus}（目录空·成品未回流，见 assets/参考语料清单.md）")
+    if reference_mode(cfg) == "A":
+        missing.append("范式A语料：请在项目配置中指定有授权的参考成品目录")
     return missing
 
 

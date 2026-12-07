@@ -169,7 +169,9 @@ def check_kb_assets() -> list[Check]:
     该到知识库侧重新导出/同步一次，不影响这份稿子能不能查）。
     """
     out: list[Check] = []
-    if not KB_EXPORT_STAMP.exists():
+    if not KB_EXPORT_STAMP.exists() and not (HARNESS_ROOT / "assets" / "案例资源库").exists():
+        out.append(I("kb_optional_absent", "当前使用公开通用契约，未配置可选案例库"))
+    elif not KB_EXPORT_STAMP.exists():
         out.append(W("kb_export_stamp_missing", f"缺 assets/KB_EXPORT_STAMP.json——案例库未经知识库导出认领：{KB_EXPORT_CMD}"))
     else:
         try:
@@ -190,7 +192,8 @@ def check_kb_assets() -> list[Check]:
         out.append(W("kb_vendor_missing", f"缺 lib/scripts/kb_vendor/（measure_against_anchor 依赖）：{KB_VENDOR_CMD}"))
     else:
         try:
-            vfiles = json.loads(vstamp.read_text(encoding="utf-8")).get("files", {})
+            stamp = json.loads(vstamp.read_text(encoding="utf-8"))
+            vfiles = stamp.get("public_files", stamp.get("files", {}))
             bad = [f for f, h in sorted(vfiles.items())
                    if not (KB_VENDOR_DIR / f).is_file() or _sha256(KB_VENDOR_DIR / f) != h]
         except Exception as e:                   # noqa: BLE001

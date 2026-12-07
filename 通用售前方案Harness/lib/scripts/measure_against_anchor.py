@@ -126,7 +126,7 @@ def _project_framework_type(root: Path) -> str:
 
 # ── 案例库 ───────────────────────────────────────────────────────────────
 def _load_index() -> dict:
-    return json.loads(INDEX.read_text(encoding="utf-8"))
+    return json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.is_file() else {"cases": []}
 
 
 def _case_document(case_id: str) -> dict:
@@ -310,7 +310,7 @@ def print_report(target_path: Path, target_metrics: dict,
         print(f"判定锚点：{label}（{tag}）—— {primary_reason}")
         print(f"达标 {n_ok}/{len(verdicts)}")
     else:
-        print("未指定 --project 或 --anchor，仅并排对照，不出判定。")
+        print("当前无适用的参照案例，仅列成品实测指标。")
         print("可加 --anchor <案例ID> 指定案例库中任意入库案例作判定锚点，")
         print(f"当前可选：{'、'.join(c['case_id'] for c in _load_index().get('cases', []))}")
 
@@ -391,7 +391,10 @@ def main(argv: list[str] | None = None) -> int:
 
     # 三列固定+可选锚点
     anchors: list[tuple[str, str, dict]] = []
+    available = {c["case_id"] for c in _load_index().get("cases", [])}
     for case_id, tag in FIXED_ANCHORS:
+        if case_id not in available:
+            continue
         try:
             anchors.append((case_id, tag, compute_metrics(_case_document(case_id))))
         except FileNotFoundError as e:
@@ -422,7 +425,7 @@ def main(argv: list[str] | None = None) -> int:
         matched = next((k for k in FRAMEWORK_DEFAULT if k in ftype), None)
         if matched:
             case_id = FRAMEWORK_DEFAULT[matched]
-            primary = next(x for x in anchors if x[0] == case_id)
+            primary = next((x for x in anchors if x[0] == case_id), None)
             primary_reason = f"项目配置.框架类型={ftype!r} → {matched}"
         elif "简报型" in ftype:
             bid = _briefing_case_id()

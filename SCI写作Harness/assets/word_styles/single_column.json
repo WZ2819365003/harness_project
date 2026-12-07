@@ -1,0 +1,70 @@
+{
+  "style_id": "single_column",
+  "version": 1,
+  "name": "单栏直排可编辑稿（W2 版式，US Letter，1 in 边距）",
+  "description": "export_docx.py --layout single 用的样式：不做双栏后处理，Word 样式全在 reference.docx 里（由本文件生成）。",
+  "units": "长度 twips（1 in = 1440，1 pt = 20）；字号 half-points（10 pt = 20）；null = 不设",
+  "layout": "single",
+  "page": {
+    "size": {"w": 12240, "h": 15840},
+    "margin": {"top": 1440, "right": 1440, "bottom": 1440, "left": 1440, "gutter": 0}
+  },
+  "columns": {"count": 1},
+  "geometry": {"source": "fixed"},
+  "fonts": {
+    "body": {"ascii": "Times New Roman", "hAnsi": "Times New Roman", "eastAsia": "Times New Roman", "cs": "Times New Roman"}
+  },
+  "body": {
+    "size": 20,
+    "line": 276,
+    "lineRule": "auto",
+    "align": "justified",
+    "before": 0,
+    "after": 120,
+    "word_styles": {
+      "Normal": {"align": null, "after": 0},
+      "BodyText": {"size": null, "line": null},
+      "FirstParagraph": {"size": null, "line": null},
+      "Compact": {"size": null, "line": null}
+    }
+  },
+  "title": {"size": 48, "bold": false, "align": "center", "after": 240, "word_styles": {"Title": {}}},
+  "author": {"size": 22, "align": "center", "after": 240, "word_styles": {"Author": {}}},
+  "abstract": {
+    "label": "Abstract", "separator": "—",
+    "size": 18, "bold": true, "align": "justified", "before": 0, "after": 180,
+    "word_styles": {"Abstract": {"name": "Abstract", "based_on": "Normal"}}
+  },
+  "index_terms": {
+    "label": "Index Terms", "separator": "—",
+    "size": 18, "bold": true, "align": "justified", "before": 0, "after": 180,
+    "word_styles": {"IndexTerms": {"name": "Index Terms", "based_on": "Normal"}}
+  },
+  "headings": {
+    "1": {"size": 20, "bold": false, "italic": false, "small_caps": true, "align": "center", "before": 240, "after": 120,
+          "word_styles": {"Heading1": {}}},
+    "2": {"size": 20, "bold": false, "italic": true, "small_caps": false, "align": "left", "before": 180, "after": 60,
+          "word_styles": {"Heading2": {}}},
+    "3": {"size": 20, "bold": false, "italic": true, "small_caps": false, "align": "left", "before": 120, "after": 60,
+          "word_styles": {"Heading3": {}}}
+  },
+  "caption": {
+    "figure": {"size": 16, "italic": false, "before": 60, "after": 180, "word_styles": {"Caption": {}, "ImageCaption": {}}},
+    "table": {"size": 16, "italic": false, "align": "center", "before": 60, "after": 180, "position": "above",
+              "word_styles": {"TableCaption": {}}}
+  },
+  "image": {"fit": "source", "column_width_in": 3.5, "text_width_in": 7.16, "page_text_width_in": 6.5},
+  "table": {"style": "pandoc"},
+  "equation": {"mode": "text_number", "split_wide": false},
+  "references": {
+    "heading": "References",
+    "size": 16, "align": "justified", "after": 40, "left": 432, "hanging": 432,
+    "label": "inline",
+    "word_styles": {"Bibliography": {}}
+  },
+  "footnote": {"size": 16, "word_styles": {"FootnoteText": {}}},
+  "drop_cap": {"enabled": false},
+  "hyphenation": {"auto": false},
+  "header": null,
+  "footer": null
+}

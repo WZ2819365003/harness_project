@@ -7,7 +7,7 @@
     "gen": "node lib/scripts/generate_docx.js",
     "costmodel": "python3 lib/scripts/build_cost_model.py",
     "ingest:docx": "python3 lib/scripts/docx_case_ingest.py",
-    "切片": "cd ../知识库抽取harness && ./kb 导出 --target 售前",
+    "切片": "lib/scripts/kb 导出 --target 售前",
     "取参": "python3 lib/scripts/fetch_reference.py",
     "test": "python3 -m pytest lib/tests -q",
     "生图": "python3 lib/scripts/gen_image.py",
@@ -21,9 +21,12 @@
     "量尺": "python3 lib/scripts/measure_against_anchor.py",
     "知识库导出": "cd ../知识库抽取harness && ./kb 导出 --target 售前 --write",
     "知识库核对": "cd ../知识库抽取harness && ./kb 导出 --target 售前 --check && ./kb vendor --to 售前 --check",
-    "知识库": "lib/scripts/kb"
+    "知识库": "lib/scripts/kb",
+    "阈值表": "python3 lib/scripts/build_threshold_table.py",
+    "意见总账": "python3 lib/scripts/build_feedback_ledger.py"
   },
   "dependencies": {
-    "docx": "^8.5.0"
+    "docx": "^8.5.0",
+    "jszip": "^3.10.1"
   }
 }

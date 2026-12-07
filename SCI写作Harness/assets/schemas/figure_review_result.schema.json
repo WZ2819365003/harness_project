@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sci-harness.local/schemas/figure_review_result.schema.json",
+  "title": "附图独立复核结果（W9-2 分级；契约 §十二）",
+  "description": "review_figures 的作答合同（--ingest 与 codex 后端都按它校验；agent 待作答包里的 result.schema.json 是它的宽版）。与 review_result.schema.json（J1–J10 判断项用，W9-2 不改）同形，区别：每条问题必须带 severity ∈ {block, minor}；verdict 只有 pass / needs_fix（证据包就是这张图本身，没有 insufficient_evidence）；recommended_action 多一个 polish。items 恰好一项 fig:<name> 由 review_figures.validate_result 校验；结论与分级一致（有 block → needs_fix + redraw；只有 minor → pass + polish；没有问题 → pass + keep）由 --ingest 校验（figure_kit.review.grading_problem）。W9-2 之前写下的图复核记录是 review_result 的形状（问题没有 severity），review_record.schema.json 仍收，读时缺 severity 按 block 算。",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "enum": [
+        "pass",
+        "needs_fix"
+      ]
+    },
+    "reason": {
+      "enum": [
+        null
+      ],
+      "description": "图复核不用 reason，写 null"
+    },
+    "recommended_action": {
+      "enum": [
+        "keep",
+        "redraw",
+        "polish",
+        null
+      ],
+      "description": "有 block → redraw；只有 minor → polish；没有问题 → keep（--ingest 校验；null 只为兼容 codex 后端的宽输出，--ingest 不收）"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "description": "fig:<name>；恰好一项（review_figures 校验）"
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "needs_fix"
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "判据编号或短名（契约 §十二 第 1–7 条）"
+                },
+                "severity": {
+                  "enum": [
+                    "block",
+                    "minor"
+                  ],
+                  "description": "block = 读者会读错 / 读不出（数据、系列、量纲错，结论看不出，截断，遮挡数据，刊载尺寸下看不清）→ 必须重画；minor = 美观、间距、符号（如连字符代负号）、留白 → 打磨，不单独构成重画理由（契约 §十二「问题分级」）"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "具体问题与改法"
+                }
+              },
+              "required": [
+                "file",
+                "line",
+                "kind",
+                "severity",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reason": {
+            "enum": [
+              null
+            ]
+          }
+        },
+        "required": [
+          "item_id",
+          "verdict",
+          "issues"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "description": "判据编号或短名（契约 §十二 第 1–7 条）"
+          },
+          "severity": {
+            "enum": [
+              "block",
+              "minor"
+            ],
+            "description": "block = 读者会读错 / 读不出（数据、系列、量纲错，结论看不出，截断，遮挡数据，刊载尺寸下看不清）→ 必须重画；minor = 美观、间距、符号（如连字符代负号）、留白 → 打磨，不单独构成重画理由（契约 §十二「问题分级」）"
+          },
+          "message": {
+            "type": "string",
+            "description": "具体问题与改法"
+          }
+        },
+        "required": [
+          "file",
+          "line",
+          "kind",
+          "severity",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "description": "问题写在该项的 issues 里；这里通常为 []（写了也必须分级）"
+    },
+    "evidence_seen": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "verdict",
+    "items",
+    "issues",
+    "evidence_seen"
+  ],
+  "additionalProperties": false
+}

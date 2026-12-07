@@ -1,0 +1,237 @@
+{
+  "style_id": "ieee_transactions",
+  "version": 1,
+  "name": "IEEE Transactions（IEEEtran journal，US Letter，双栏）",
+  "description": "Word 版式参数：md 正文 + 本文件 + lib/scripts/render_docx.py = Word。数值全在这里，代码只读参数。",
+  "units": "长度 twips（1 in = 1440，1 pt = 20）；字号 half-points（10 pt = 20）；*_in 英寸；*_pt 磅；*_em 以正文字号为 1；表达式「k*引用」现算，引用：line = 正文行距、indent = 正文首行缩进、body = 正文字号、abstract_line = 摘要行距；\"auto\" = 由几何基线反推；null = 不设",
+  "layout": "ieee",
+  "page": {
+    "size": {"w": 12240, "h": 15840},
+    "margin": {"left": 979, "right": 979, "footer": 432, "gutter": 0},
+    "margin_note": "上/下边距与页眉距不写死：由 geometry 的首/末行基线、页眉基线反推（geometry.source = measure_from_pdf 时用编译 PDF 的实测值）"
+  },
+  "columns": {
+    "count": 2,
+    "gap_in": 0.166,
+    "front_matter_full_width": true,
+    "section_break_paragraph": {"line": 20, "size": 2}
+  },
+  "geometry": {
+    "source": "measure_from_pdf",
+    "fixed": {
+      "first_baseline_pt": 64.53,
+      "last_baseline_pt": 745.97,
+      "text_top_in": 0.788,
+      "text_bottom_in": 10.391,
+      "header_baseline_pt": 31.2,
+      "header_right_in": 7.82,
+      "title_first_baseline_pt": 76.8,
+      "title_last_baseline_pt": 132.5,
+      "title_lines": 3,
+      "author_baseline_pt": 155.9,
+      "abstract_first_baseline_pt": 208.0
+    },
+    "measured_fields": "measure_from_pdf 时，page.size、page.margin、columns.gap_in、body.size/line/firstLine、title.size/line、author.size、abstract.size/line、header.page_number.size 以编译 PDF 实测值为准；本文件的数值是量不出时的标称值"
+  },
+  "fonts": {
+    "body": {"ascii": "Times New Roman", "hAnsi": "Times New Roman", "eastAsia": "Times New Roman", "cs": "Times New Roman"}
+  },
+  "body": {
+    "size": 20,
+    "line": 239,
+    "lineRule": "exact",
+    "firstLine": 199,
+    "align": "justified",
+    "before": 0,
+    "after": 0,
+    "continuation_firstLine": 0,
+    "word_styles": {
+      "Normal": {"align": null, "firstLine": null, "widow_control": true},
+      "BodyText": {"size": null},
+      "FirstParagraph": {"size": null},
+      "Compact": {"size": null, "firstLine": 0}
+    }
+  },
+  "title": {
+    "size": 48,
+    "bold": false,
+    "line": 558,
+    "lineRule": "exact",
+    "align": "center",
+    "before": "auto",
+    "after": 0,
+    "firstLine": 0,
+    "hyphenate": false,
+    "word_styles": {"Title": {}}
+  },
+  "author": {
+    "size": 22,
+    "bold": false,
+    "line_factor": 1.2,
+    "lineRule": "exact",
+    "align": "center",
+    "before": "auto",
+    "after": "auto",
+    "firstLine": 0,
+    "hyphenate": false,
+    "word_styles": {"Author": {}}
+  },
+  "abstract": {
+    "label": "Abstract",
+    "separator": "—",
+    "size": 18,
+    "bold": true,
+    "line": 199,
+    "lineRule": "exact",
+    "align": "justified",
+    "before": 0,
+    "after": 0,
+    "firstLine": "indent",
+    "keep_next": false,
+    "word_styles": {"Abstract": {"name": "Abstract", "based_on": "Normal"}}
+  },
+  "index_terms": {
+    "label": "Index Terms",
+    "separator": "—",
+    "size": 18,
+    "bold": true,
+    "line": "abstract_line",
+    "lineRule": "exact",
+    "align": "justified",
+    "before": "0.6*abstract_line",
+    "after": "1.5*line",
+    "firstLine": "indent",
+    "keep_next": false,
+    "word_styles": {"IndexTerms": {"name": "Index Terms", "based_on": "Normal"}}
+  },
+  "headings": {
+    "stacked_before": 0,
+    "1": {
+      "size": "body", "bold": false, "italic": false, "small_caps": true,
+      "line": "line", "lineRule": "exact", "align": "center",
+      "before": "1.25*line", "after": "0.34*line", "firstLine": 0, "keep_next": true, "hyphenate": false,
+      "word_styles": {"Heading1": {}}
+    },
+    "2": {
+      "size": "body", "bold": false, "italic": true, "small_caps": false,
+      "line": "line", "lineRule": "exact", "align": "left",
+      "before": "1.3*line", "after": "0.28*line", "firstLine": 0, "keep_next": true, "hyphenate": false,
+      "word_styles": {"Heading2": {}}
+    },
+    "3": {
+      "size": "body", "bold": false, "italic": true, "small_caps": false,
+      "line": "line", "lineRule": "exact", "align": "left",
+      "before": "0.5*line", "after": 0, "firstLine": "indent", "keep_next": false, "keep_lines": false,
+      "hyphenate": false,
+      "run_in": true,
+      "run_in_suffix": ":",
+      "word_styles": {"Heading3": {}}
+    }
+  },
+  "caption": {
+    "figure": {
+      "size": 16, "bold": false, "italic": false,
+      "line": 180, "lineRule": "exact", "align": "justified",
+      "before": "0.5*line", "after": "1.0*line", "firstLine": 0,
+      "word_styles": {"Caption": {}, "ImageCaption": {}}
+    },
+    "table": {
+      "size": 16, "bold": false, "italic": false,
+      "line": 180, "lineRule": "exact", "align": "center",
+      "before": "0.5*line", "after": "0.45*line", "firstLine": 0, "keep_next": true, "hyphenate": false,
+      "position": "above",
+      "label_break": true,
+      "title_small_caps": true,
+      "word_styles": {"TableCaption": {}}
+    }
+  },
+  "image": {
+    "fit": "column",
+    "column_width_in": 3.5,
+    "text_width_in": 7.16,
+    "page_text_width_in": 6.5,
+    "full_width_tolerance_in": 0.02,
+    "line": 240,
+    "lineRule": "auto",
+    "align": "center",
+    "firstLine": 0,
+    "word_styles": {
+      "CaptionedFigure": {"before": "0.5*line", "after": 0, "keep_next": true},
+      "Figure": {}
+    }
+  },
+  "table": {
+    "style": "three_line",
+    "size": 16,
+    "line": 180,
+    "lineRule": "atLeast",
+    "before": 0,
+    "after": 0,
+    "firstLine": 0,
+    "table_align": "center",
+    "max_width": "column",
+    "cell_padding": 120,
+    "width_slack": 20,
+    "rules": {"top": 6, "header": 4, "bottom": 6},
+    "cell_margin": {"first_row_top": 48, "header_bottom": 56, "after_header_top": 48, "last_row_bottom": 60},
+    "word_styles": {"TableText": {"name": "Table Text", "based_on": "Normal"}}
+  },
+  "equation": {
+    "mode": "native_numbered",
+    "split_wide": true,
+    "number_clearance_em": 1.0,
+    "math_align": "center",
+    "size": "body",
+    "line": 240,
+    "lineRule": "auto",
+    "align": "left",
+    "before": "0.25*line",
+    "after": "0.25*line",
+    "firstLine": 0,
+    "keep_lines": true,
+    "word_styles": {"DisplayEquation": {"name": "Display Equation", "based_on": "Normal"}}
+  },
+  "list": {
+    "indent_step": "indent",
+    "base_levels": 2,
+    "space_lines": 0.2,
+    "align": "justified"
+  },
+  "references": {
+    "heading": "References",
+    "size": 16,
+    "line": 180,
+    "lineRule": "exact",
+    "align": "justified",
+    "before": 0,
+    "after": 0,
+    "label": "right_aligned",
+    "label_sep_pt": 4.9,
+    "hanging": "auto",
+    "word_styles": {"Bibliography": {}}
+  },
+  "footnote": {
+    "size": 16,
+    "line": 180,
+    "lineRule": "exact",
+    "word_styles": {"FootnoteText": {}}
+  },
+  "drop_cap": {
+    "enabled": true,
+    "lines": 2,
+    "cap_height_em": 0.662,
+    "position_em": -0.3,
+    "caps_rest": true
+  },
+  "hyphenation": {
+    "auto": true,
+    "zone": 180,
+    "consecutive_limit": 3
+  },
+  "header": {
+    "page_number": {"align": "right", "size": 14, "line_factor": 1.2}
+  },
+  "footer": null,
+  "hyperlink": {"color": "000000", "underline": false},
+  "compat_mode": 15
+}

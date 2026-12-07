@@ -42,13 +42,11 @@ class OutlineRefinementAssetTests(unittest.TestCase):
         self.assertEqual((REPO_ROOT / ".agents" / "skills" / "深化大纲").resolve(), skill.resolve())
         service_assets = REPO_ROOT / "assets" / "大纲范例" / "服务类"
         self.assertTrue((service_assets / "_索引.md").is_file())
-        self.assertTrue((service_assets / "示例标段3_产创融合调研咨询_大纲样例.md").is_file())
-        self.assertTrue((service_assets / "示例标段_协同规划研究_大纲样例.md").is_file())
+        self.assertTrue((service_assets.parent / "逻辑链版深化大纲样例.md").is_file())
 
-    def test_service_reference_corpora_exist_for_both_good_examples(self):
-        corpora = REPO_ROOT / "参考语料"
-        self.assertTrue((corpora / "标3_新兴业务产创融合调研咨询" / "_索引.md").is_file())
-        self.assertTrue((corpora / "标5_配电网城市更新协同规划研究" / "_索引.md").is_file())
+    def test_service_reference_mode_a_requires_project_owned_material(self):
+        config = {"方案路由": "服务研究类", "范式": "A"}
+        self.assertTrue(any("范式A语料" in item for item in project_route.verify_profile_assets(config)))
 
     def test_service_specific_skill_is_replaced_by_generic_skill(self):
         self.assertFalse((REPO_ROOT / "skills" / "service-outline-refinement" / "SKILL.md").exists())
@@ -56,15 +54,11 @@ class OutlineRefinementAssetTests(unittest.TestCase):
     def test_hook_configs_resolve_the_real_repository_root(self):
         for rel in (".codex/hooks.json", ".claude/settings.json"):
             text = (REPO_ROOT / rel).read_text(encoding="utf-8")
-            self.assertIn("git rev-parse --show-toplevel", text)
+            self.assertIn("lib/scripts/harness_start.py", text)
             self.assertIn("repo_root", text)
-            self.assertNotIn("CLAUDE_PROJECT_DIR:-", text)
-            # 兜底路径不得写死本机绝对路径（换机器即失效）
             self.assertNotIn("/Users/", text)
-        # .codex 不得依赖 Claude 专用变量 $CLAUDE_PROJECT_DIR（Codex 不承诺注入）——用 git-root 兜底 pwd
         codex_text = (REPO_ROOT / ".codex/hooks.json").read_text(encoding="utf-8")
         self.assertNotIn("CLAUDE_PROJECT_DIR", codex_text)
-        self.assertIn("|| pwd", codex_text)
 
     def test_service_guidance_defines_heading_admission_and_natural_paragraph_boundaries(self):
         guidance = (REPO_ROOT / "assets" / "大纲范例" / "服务类" / "服务类大纲深化写法.md").read_text(encoding="utf-8")

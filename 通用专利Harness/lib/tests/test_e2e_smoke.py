@@ -1,7 +1,7 @@
 """端到端冒烟：小样本走完六阶段全链路，证明管道通、闸门既能放行也能报红。
 
 用真实 CLI（subprocess）跑，不是调函数——要验的就是"用户照 README 敲命令能不能跑通"。
-项目必须建在 HARNESS_ROOT 下（`.current_project` 存的是相对路径），跑完删掉。
+测试使用独立临时项目，并通过 PATENT_PROJECT 传给各个子进程。
 """
 import json
 import re
@@ -18,7 +18,6 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "lib" / "scripts"
 FIX = pathlib.Path(__file__).resolve().parent / "fixtures"
-PROJ_REL = "projects/_e2e_smoke"
 
 
 def _png(w=640, h=360, color=(200, 200, 200)):
@@ -58,10 +57,9 @@ def run(*args, expect=0):
 
 
 @pytest.fixture
-def project():
-    proj = ROOT / PROJ_REL
-    if proj.exists():
-        shutil.rmtree(proj)
+def project(tmp_path, monkeypatch):
+    proj = tmp_path
+    monkeypatch.setenv("PATENT_PROJECT", str(proj))
     for sub in ("inputs", "config", "草稿", "输出", "素材库"):
         (proj / sub).mkdir(parents=True)
 
@@ -70,17 +68,7 @@ def project():
     for f in sorted((FIX / "小样本").glob("*.md")):
         shutil.copy2(f, proj / "草稿" / f.name)
 
-    cur = ROOT / ".current_project"
-    backup = cur.read_text(encoding="utf-8") if cur.exists() else None
-    cur.write_text(PROJ_REL + "\n", encoding="utf-8")
-    try:
-        yield proj
-    finally:
-        if backup is None:
-            cur.unlink(missing_ok=True)
-        else:
-            cur.write_text(backup, encoding="utf-8")
-        shutil.rmtree(proj, ignore_errors=True)
+    return proj
 
 
 def _write_retrieval_hits(proj, pid="P1", n=5):
